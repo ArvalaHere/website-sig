@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WebGIS Pemodelan Bahaya & Dampak Kalimantan Barat</title>
+    <title>WebGIS Pemodelan Bahaya &amp; Dampak Kalimantan Barat</title>
     <link rel="icon" type="image/png" href="assets/LOGO.png">
     <!-- Google Fonts: Sora, Plus Jakarta Sans & IBM Plex Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,8 +30,8 @@
             --shadow-md: 0 4px 20px rgba(185, 28, 28, 0.08);
             --hero-overlay: linear-gradient(
                 90deg,
-                rgba(251, 246, 245, 0.50) 0%,
-                rgba(251, 246, 245, 0.25) 50%,
+                rgba(251, 246, 245, 0.55) 0%,
+                rgba(251, 246, 245, 0.28) 50%,
                 rgba(251, 246, 245, 0.05) 100%
             );
         }
@@ -50,8 +50,8 @@
             --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.65);
             --hero-overlay: linear-gradient(
                 90deg,
-                rgba(20, 5, 5, 0.55) 0%,
-                rgba(20, 5, 5, 0.28) 50%,
+                rgba(20, 5, 5, 0.60) 0%,
+                rgba(20, 5, 5, 0.30) 50%,
                 rgba(20, 5, 5, 0.05) 100%
             );
         }
@@ -60,7 +60,7 @@
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            transition: background-color 0.25s, color 0.25s, border-color 0.25s;
+            transition: background-color 0.10s, color 0.10s, border-color 0.10s;
         }
 
         body, p, span, a, input, textarea, button, select, option, label, li, td, th, div {
@@ -94,7 +94,8 @@
             font-size: 15px;
         }
 
-        section[id] {
+        section[id],
+        .scoring-guide-wrapper {
             scroll-margin-top: 72px;
         }
 
@@ -294,7 +295,7 @@
         }
 
         .hero-content h1 {
-            font-size: clamp(2rem, 3vw, 3em);
+            font-size: clamp(2rem, 3vw, 3rem);
             margin-bottom: 18px;
             color: var(--text-primary);
             line-height: 1.35;
@@ -324,7 +325,7 @@
             background-color: var(--accent-hover);
         }
 
-        /* SECTION UMUM (JARAK LEBIH RAPAT & PROPORSIONAL) */
+        /* SECTION UMUM */
         .section-padding {
             max-width: 1380px;
             margin: 0 auto;
@@ -483,8 +484,8 @@
             line-height: 1.35;
         }
 
-        /* ALUR KERJA (RATA TENGAH DI SEMUA UKURAN LAYAR) */
-        .grid-workflow-custom {
+        /* ALUR KERJA (7 TAHAPAN RATA TENGAH DI SEMUA UKURAN LAYAR) */
+        .grid-workflow-7 {
             display: flex;
             flex-wrap: wrap;
             justify-content: center;
@@ -494,8 +495,9 @@
             width: 100%;
         }
 
-        .grid-workflow-custom .card-step {
-            flex: 0 1 calc(33.333% - 14px);
+        .grid-workflow-7 .card-step {
+            flex: 0 1 calc(25% - 14px);
+            min-width: 260px;
             max-width: 340px;
             background: var(--surface-color);
             border: 1px solid var(--border-color);
@@ -751,6 +753,18 @@
             font-size: 0.73rem;
         }
 
+        .weight-pill {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--accent-color);
+            background-color: var(--accent-bg);
+            padding: 3px 8px;
+            border-radius: 6px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
         /* TEAM GRID (TIM PENGEMBANG) */
         .team-grid {
             display: flex;
@@ -831,6 +845,12 @@
         }
 
         /* RESPONSIVE BREAKPOINTS */
+        @media (max-width: 1100px) {
+            .grid-workflow-7 .card-step {
+                flex: 0 1 calc(33.333% - 14px);
+            }
+        }
+
         @media (max-width: 900px) {
             .section-padding {
                 padding: 36px 4vw;
@@ -888,7 +908,7 @@
                 padding: 20px 16px;
             }
 
-            .grid-workflow-custom .card-step {
+            .grid-workflow-7 .card-step {
                 flex: 1 1 calc(50% - 14px);
                 min-width: 220px;
                 max-width: 100%;
@@ -924,7 +944,7 @@
             .color-scale-grid {
                 grid-template-columns: 1fr;
             }
-            .grid-workflow-custom .card-step {
+            .grid-workflow-7 .card-step {
                 flex: 1 1 100%;
                 max-width: 100%;
             }
@@ -1016,12 +1036,13 @@
                                 WebGIS ini dikembangkan untuk memetakan tingkat kerawanan kebakaran hutan dan lahan di seluruh wilayah Provinsi Kalimantan Barat melalui integrasi 10 parameter spasial biofisik bahan bakar, aktivitas antropogenik, serta kondisi iklim, hidrologi, dan topografi.
                             </p>
                             <p>
-                                Platform ini menyajikan peta tingkat bahaya (<i>Safety Level</i>) dalam 4 kelas, sebaran titik panas (<i>hotspot</i>) NASA FIRMS, serta analisis keterpaparan penduduk dan lahan gambut untuk mendukung prioritas mitigasi kebencanaan.
+                                Platform ini menyajikan peta tingkat bahaya (<i>Safety Level</i>) dalam 4 kelas yang di <i>overlay</i> dengan data kepadatan penduduk, tutupan lahan, dan sebaran gambut..
                             </p>
                         </div>
                         <div class="tech-badge-container">
                             <span class="tech-badge">Resolusi: 100&times;100 m</span>
                             <span class="tech-badge">CRS: UTM 49N (EPSG:32649)</span>
+                            <span class="tech-badge">Bobot AHP (CR &le; 0,10)</span>
                             <span class="tech-badge">Periode: 2015–2025</span>
                         </div>
                     </div>
@@ -1030,25 +1051,25 @@
                     <div class="about-right-stats">
                         <div class="about-stats-title">
                             <i class="ph-fill ph-map-trifold"></i>
-                            <span>Kalimantan Barat</span>
+                            <span>Profil &amp; Statistik Wilayah Kajian</span>
                         </div>
 
                         <div class="kalbar-kpi-grid">
                             <div class="kalbar-kpi-card">
                                 <div class="kpi-num">&plusmn;147.307 km&sup2;</div>
-                                <div class="kpi-lbl">Luas Provinsi</div>
+                                <div class="kpi-lbl">Luas Provinsi Kalbar</div>
                             </div>
                             <div class="kalbar-kpi-card">
                                 <div class="kpi-num">12 Kab + 2 Kota</div>
                                 <div class="kpi-lbl">Wilayah Administrasi</div>
                             </div>
                             <div class="kalbar-kpi-card">
-                                <div class="kpi-num">21.292</div>
-                                <div class="kpi-lbl">Hotspot High (2018–2022)</div>
+                                <div class="kpi-num">&plusmn;5.835.000 jiwa</div>
+                                <div class="kpi-lbl">Jumlah Penduduk (2026)</div>
                             </div>
                             <div class="kalbar-kpi-card">
-                                <div class="kpi-num">270.317 ha</div>
-                                <div class="kpi-lbl">Luas Terbakar (2018–2022)</div>
+                                <div class="kpi-num">13.160</div>
+                                <div class="kpi-lbl">Hotspot High Confidence (SiPongi, 2015-2026)</div>
                             </div>
                         </div>
                     </div>
@@ -1058,46 +1079,67 @@
         </section>
 
         <!-- SECTION 1: ALUR KERJA PEMODELAN -->
-        <section id="alurKerjaSection" class="section-padding">
+        <section id="alurKerjaSection" class="section-padding" style="padding-top: 24px; padding-bottom: 24px;">
             <div class="section-title-box">
                 <h2>Alur Kerja Pemodelan</h2>
-                <p>Tahapan pengolahan data geospasial secara sistematis mulai dari standardisasi hingga analisis dampak.</p>
+                <p>Tahapan pengolahan data geospasial secara sistematis dari standardisasi hingga analisis dampak keterpaparan.</p>
             </div>
 
-            <div class="grid-workflow-custom">
+            <div class="grid-workflow-7">
+                <!-- Tahap 01 -->
                 <div class="card-step">
                     <span class="step-number">01</span>
                     <i class="ph ph-bounding-box"></i>
-                    <h3>Standardisasi</h3>
-                    <p>Penyatuan data, pemotongan batas Provinsi Kalimantan Barat (<i>Clip</i>), penyeragaman proyeksi EPSG:32649, dan penyelarasan resolusi piksel 100 m (<i>Resampling</i>).</p>
+                    <h3>Standardisasi Spasial</h3>
+                    <p>Penyatuan data mentah, pemotongan batas Provinsi Kalimantan Barat (<i>Clip</i>), penyeragaman proyeksi EPSG:32649, dan penyelarasan resolusi piksel 100 m (<i>Resampling</i>).</p>
                 </div>
 
+                <!-- Tahap 02 -->
                 <div class="card-step">
                     <span class="step-number">02</span>
                     <i class="ph ph-sliders-horizontal"></i>
-                    <h3>Ekstraksi &amp; Reklasifikasi</h3>
-                    <p>Perhitungan indeks spektral (NDMI, NDVI, LST) di Google Earth Engine, analisis jarak (<i>Euclidean Distance</i>), serta reklasifikasi tiap parameter ke skala skor 1–4.</p>
+                    <h3>Ekstraksi Parameter</h3>
+                    <p>Perhitungan indeks spektral (NDMI, NDVI, LST) di Google Earth Engine, ekstraksi lereng (<i>Slope</i>), serta analisis jarak (<i>Euclidean Distance</i>) fitur jalan, permukiman, dan air.</p>
                 </div>
 
+                <!-- Tahap 03 -->
                 <div class="card-step">
                     <span class="step-number">03</span>
-                    <i class="ph ph-scales"></i>
-                    <h3>Pembobotan AHP</h3>
-                    <p>Penentuan bobot objektif untuk 3 kriteria utama dan sub-kriteria melalui <i>Analytic Hierarchy Process</i> (AHP) yang teruji konsistensinya (CR &le; 0,10).</p>
+                    <i class="ph ph-list-numbers"></i>
+                    <h3>Reklasifikasi Skor</h3>
+                    <p>Penyeragaman seluruh 10 parameter spasial ke dalam skala skor kerawanan 1 (rendah) hingga 4 (tinggi).</p>
                 </div>
 
+                <!-- Tahap 04 -->
                 <div class="card-step">
                     <span class="step-number">04</span>
-                    <i class="ph ph-stack"></i>
-                    <h3>Weighted Overlay &amp; Validasi</h3>
-                    <p>Penggabungan seluruh raster skor menggunakan <i>Simple Additive Weighting</i> (SAW) menjadi Peta Bahaya Karhutla, lalu divalidasi dengan titik panas VIIRS/MODIS 2023–2025.</p>
+                    <i class="ph ph-scales"></i>
+                    <h3>Pembobotan AHP</h3>
+                    <p>Penentuan bobot objektif melalui <i>Analytic Hierarchy Process</i> (AHP) yang teruji konsistensinya (CR &le; 0,10).</p>
                 </div>
 
+                <!-- Tahap 05 -->
                 <div class="card-step">
                     <span class="step-number">05</span>
+                    <i class="ph ph-stack"></i>
+                    <h3>Weighted Overlay</h3>
+                    <p>Penggabungan seluruh raster skor menggunakan <i>Simple Additive Weighting</i> (SAW) melalui perkalian bobot akhir.</p>
+                </div>
+
+                <!-- Tahap 06 -->
+                <div class="card-step">
+                    <span class="step-number">06</span>
+                    <i class="ph ph-check-circle"></i>
+                    <h3>Validasi Model</h3>
+                    <p>Pengujian akurasi peta bahaya terhadap sebaran titik panas (<i>hotspot</i>).</p>
+                </div>
+
+                <!-- Tahap 07 -->
+                <div class="card-step">
+                    <span class="step-number">07</span>
                     <i class="ph ph-globe-hemisphere-east"></i>
                     <h3>Analisis Dampak</h3>
-                    <p>Tumpang susun (<i>overlay</i>) peta bahaya dengan data kepadatan penduduk 2025, tutupan lahan, dan sebaran gambut per kabupaten/kota.</p>
+                    <p><i>Overlay</i> zona bahaya dengan data kepadatan penduduk, tutupan lahan, dan sebaran gambut.</p>
                 </div>
             </div>
         </section>
@@ -1161,7 +1203,7 @@
                             <span class="period-tag">10 Parameter</span>
                         </div>
 
-                        <!-- 1. PARAMETER BIOFISIK DAN BAHAN BAKAR -->
+                        <!-- 1. PARAMETER BIOFISIK DAN BAHAN BAKAR (5 PARAMETER) -->
                         <div class="param-group">
                             <button type="button" class="param-group-btn" onclick="toggleParamGroup('grpBiofisik', this)">
                                 <span>Parameter Biofisik dan Bahan Bakar</span>
@@ -1177,25 +1219,25 @@
                                 <div class="sub-param-row">
                                     <div>
                                         <strong>Tutupan Lahan</strong>
-                                        <span>Ketersediaan biomassa permukaan</span>
+                                        <span>Ketersediaan biomassa permukaan (semak belukar, pertanian, hutan, badan air)</span>
                                     </div>
                                 </div>
                                 <div class="sub-param-row">
                                     <div>
-                                        <strong>Kelembapan Tajuk (NDMI)</strong>
-                                        <span>Kadar air cair vegetasi dan kondisi stres air</span>
+                                        <strong>NDMI</strong>
+                                        <span>Kadar air cair vegetasi dan kondisi stres air (kering &lt; 0,00 hingga basah &gt; 0,40)</span>
                                     </div>
                                 </div>
                                 <div class="sub-param-row">
                                     <div>
-                                        <strong>Kerapatan Vegetasi (NDVI)</strong>
-                                        <span>Indikator beban bahan bakar dan kerapatan biomassa</span>
+                                        <strong>NDVI</strong>
+                                        <span>Indikator kerapatan vegetasi dan stok biomassa bahan bakar (&gt; 0,60 biomassa rapat)</span>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- 2. PARAMETER ANTROPOGENIK DAN PEMICU -->
+                        <!-- 2. PARAMETER ANTROPOGENIK DAN PEMICU (2 PARAMETER) -->
                         <div class="param-group">
                             <button type="button" class="param-group-btn" onclick="toggleParamGroup('grpAntropogenik', this)">
                                 <span>Parameter Antropogenik dan Pemicu</span>
@@ -1205,19 +1247,19 @@
                                 <div class="sub-param-row">
                                     <div>
                                         <strong>Jarak ke Permukiman</strong>
-                                        <span>Intensitas aktivitas manusia dan zona penyangga</span>
+                                        <span>Intensitas aktivitas manusia dan zona penyangga (0–500 m hingga &gt; 1.500 m)</span>
                                     </div>
                                 </div>
                                 <div class="sub-param-row">
                                     <div>
                                         <strong>Jarak ke Jaringan Jalan</strong>
-                                        <span>Aksesibilitas keluar-masuk kawasan lahan</span>
+                                        <span>Aksesibilitas keluar-masuk kawasan lahan (0–500 m hingga &gt; 1.500 m)</span>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- 3. PARAMETER IKLIM, TOPOGRAFI, DAN HIDROLOGI -->
+                        <!-- 3. PARAMETER IKLIM, TOPOGRAFI, DAN HIDROLOGI (3 PARAMETER) -->
                         <div class="param-group" style="margin-bottom: 0;">
                             <button type="button" class="param-group-btn" onclick="toggleParamGroup('grpIklim', this)">
                                 <span>Parameter Iklim, Topografi, dan Hidrologi</span>
@@ -1227,25 +1269,19 @@
                                 <div class="sub-param-row">
                                     <div>
                                         <strong>Temperatur Permukaan (LST)</strong>
-                                        <span>Suhu permukaan daratan termal saat musim kemarau</span>
+                                        <span>Suhu permukaan daratan termal saat musim kemarau (&lt; 21 &deg;C hingga &gt; 35 &deg;C)</span>
                                     </div>
                                 </div>
                                 <div class="sub-param-row">
                                     <div>
                                         <strong>Jarak ke Badan Air</strong>
-                                        <span>Kelembapan alami dan sekat bakar alami</span>
+                                        <span>Kelembapan alami dan fungsi sungai sebagai sekat bakar alami (&le; 500 m hingga &gt; 3.000 m)</span>
                                     </div>
                                 </div>
                                 <div class="sub-param-row">
                                     <div>
-                                        <strong>Kemiringan Lereng (Slope)</strong>
-                                        <span>Kecepatan penjalaran api ke arah lereng atas</span>
-                                    </div>
-                                </div>
-                                <div class="sub-param-row">
-                                    <div>
-                                        <strong>Elevasi Permukaan</strong>
-                                        <span>Dataran rendah gambut vs pegunungan lembap</span>
+                                        <strong>Kemiringan Lereng (Slope) &amp; Topografi</strong>
+                                        <span>Kecepatan penjalaran api ke arah lereng atas serta kondisi dataran rendah gambut</span>
                                     </div>
                                 </div>
                             </div>
