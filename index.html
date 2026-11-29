@@ -533,7 +533,7 @@
             line-height: 1.6;
         }
 
-        /* KETERANGAN SKORING, INDEKS & STATISTIK */
+        /* KETERANGAN SKORING & PARAMETER MODEL */
         .scoring-guide-wrapper {
             background: var(--surface-color);
             border: 1px solid var(--border-color);
@@ -603,13 +603,9 @@
             line-height: 1.4;
         }
 
-        /* PEMBAGI LAYOUT 2 KOLOM: PARAMETER MODEL (KIRI) & GRAFIK (KANAN) */
-        .bottom-split-grid {
-            display: grid;
-            grid-template-columns: 1fr 1.15fr;
-            gap: 18px;
+        /* PARAMETER MODEL CONTAINER */
+        .parameter-section-wrap {
             margin-top: 18px;
-            align-items: start;
             width: 100%;
         }
 
@@ -618,9 +614,42 @@
             border: 1px solid var(--border-color);
             border-radius: var(--radius-md);
             padding: 18px;
+            width: 100%;
         }
 
-        /* KOLOM KIRI: DROPDOWN BUTTON PARAMETER */
+        .split-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+            padding-bottom: 9px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .split-card-header h4 {
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .split-card-header h4 i {
+            color: var(--accent-color);
+        }
+
+        .period-tag {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 3px 9px;
+            border-radius: 12px;
+            background-color: var(--accent-bg);
+            color: var(--accent-color);
+        }
+
+        /* DROPDOWN BUTTON PARAMETER */
         .param-group {
             margin-bottom: 10px;
             border-radius: var(--radius-sm);
@@ -722,139 +751,6 @@
             font-size: 0.73rem;
         }
 
-        /* KOLOM KANAN: GRAFIK STATISTIK HOTSPOT 2015 - 2025 */
-        .split-card-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            margin-bottom: 12px;
-            padding-bottom: 9px;
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .split-card-header h4 {
-            font-size: 0.95rem;
-            color: var(--text-primary);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .split-card-header h4 i {
-            color: var(--accent-color);
-        }
-
-        .period-tag {
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 0.72rem;
-            font-weight: 600;
-            padding: 3px 9px;
-            border-radius: 12px;
-            background-color: var(--accent-bg);
-            color: var(--accent-color);
-        }
-
-        .hotspot-summary-row {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 8px;
-            margin-bottom: 12px;
-        }
-
-        .hotspot-mini-stat {
-            background-color: var(--surface-color);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-sm);
-            padding: 8px;
-            text-align: center;
-        }
-
-        .hotspot-mini-stat .val {
-            font-family: 'Sora', sans-serif;
-            font-size: 0.9rem;
-            font-weight: 800;
-            color: var(--accent-color);
-        }
-
-        .hotspot-mini-stat .lbl {
-            font-size: 0.68rem;
-            color: var(--text-secondary);
-            margin-top: 2px;
-        }
-
-        .yearly-chart-box {
-            background-color: var(--surface-color);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-md);
-            padding: 14px 12px 10px 12px;
-        }
-
-        .yearly-bars-grid {
-            display: grid;
-            grid-template-columns: repeat(11, 1fr);
-            gap: 6px;
-            height: 175px;
-            align-items: end;
-            padding-top: 20px;
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .year-col {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: flex-end;
-            height: 100%;
-            position: relative;
-        }
-
-        .year-val-label {
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 0.61rem;
-            font-weight: 600;
-            color: var(--text-secondary);
-            margin-bottom: 4px;
-            writing-mode: vertical-rl;
-            transform: rotate(180deg);
-            white-space: nowrap;
-        }
-
-        .year-bar {
-            width: 100%;
-            max-width: 24px;
-            border-radius: 5px 5px 0 0;
-            background: linear-gradient(180deg, var(--accent-hover) 0%, var(--accent-color) 100%);
-            transition: height 0.4s ease, opacity 0.2s;
-            position: relative;
-        }
-
-        .year-bar:hover {
-            opacity: 0.85;
-        }
-
-        .year-axis-labels {
-            display: grid;
-            grid-template-columns: repeat(11, 1fr);
-            gap: 6px;
-            margin-top: 6px;
-            text-align: center;
-        }
-
-        .year-axis-labels span {
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 0.67rem;
-            font-weight: 600;
-            color: var(--text-primary);
-        }
-
-        .chart-footnote {
-            margin-top: 10px;
-            font-size: 0.71rem;
-            color: var(--text-secondary);
-            line-height: 1.45;
-        }
-
         /* TEAM GRID (TIM PENGEMBANG) */
         .team-grid {
             display: flex;
@@ -862,12 +758,12 @@
             justify-content: center;
             gap: 20px;
             width: 100%;
-            max-width: 100%; /* Menghilangkan batas 1000px agar sejajar penuh dengan box */
+            max-width: 100%;
             margin: 0 auto;
         }
 
         .team-card {
-            flex: 0 1 calc(33.333% - 14px); /* Pas 3 kolom di baris atas, 2 di baris bawah */
+            flex: 0 1 calc(33.333% - 14px);
             min-width: 260px;
             max-width: 440px;
             background: var(--bg-color);
@@ -893,6 +789,14 @@
             flex-shrink: 0;
         }
 
+        .team-photo-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+            display: block;
+        }
+
         .team-card strong {
             color: var(--text-primary);
             font-size: 0.98rem;
@@ -913,23 +817,6 @@
         .team-card a:hover,
         .team-card a i {
             color: var(--accent-color);
-        }
-        .team-photo-wrapper {
-            width: 104px;
-            height: 104px;
-            border-radius: 16px;
-            overflow: hidden;
-            border: 2px solid var(--border-color);
-            background-color: var(--surface-hover);
-            flex-shrink: 0;
-        }
-
-        .team-photo-wrapper img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            object-position: center top; /* menjaga wajah tetap di tengah atas */
-            display: block;
         }
 
         /* FOOTER */
@@ -959,9 +846,6 @@
             }
             .color-scale-grid {
                 grid-template-columns: repeat(2, 1fr);
-            }
-            .bottom-split-grid {
-                grid-template-columns: 1fr;
             }
         }
 
@@ -1005,9 +889,9 @@
             }
 
             .grid-workflow-custom .card-step {
-                    flex: 1 1 calc(50% - 14px);
-                    min-width: 220px;
-                    max-width: 100%;
+                flex: 1 1 calc(50% - 14px);
+                min-width: 220px;
+                max-width: 100%;
             }
 
             .team-grid {
@@ -1041,11 +925,8 @@
                 grid-template-columns: 1fr;
             }
             .grid-workflow-custom .card-step {
-                    flex: 1 1 100%;
-                    max-width: 100%;
-            }
-            .year-axis-labels span {
-                font-size: 0.58rem;
+                flex: 1 1 100%;
+                max-width: 100%;
             }
         }
 
@@ -1132,7 +1013,7 @@
                         <div>
                             <h3>Pemodelan Spasial Bahaya &amp; Dampak Karhutla</h3>
                             <p>
-                                WebGIS ini dikembangkan untuk memetakan tingkat kerawanan kebakaran hutan dan lahan di seluruh wilayah Provinsi Kalimantan Barat melalui integrasi 11 parameter spasial biofisik bahan bakar, aktivitas antropogenik, serta kondisi iklim, hidrologi, dan topografi.
+                                WebGIS ini dikembangkan untuk memetakan tingkat kerawanan kebakaran hutan dan lahan di seluruh wilayah Provinsi Kalimantan Barat melalui integrasi 10 parameter spasial biofisik bahan bakar, aktivitas antropogenik, serta kondisi iklim, hidrologi, dan topografi.
                             </p>
                             <p>
                                 Platform ini menyajikan peta tingkat bahaya (<i>Safety Level</i>) dalam 4 kelas, sebaran titik panas (<i>hotspot</i>) NASA FIRMS, serta analisis keterpaparan penduduk dan lahan gambut untuk mendukung prioritas mitigasi kebencanaan.
@@ -1141,7 +1022,6 @@
                         <div class="tech-badge-container">
                             <span class="tech-badge">Resolusi: 100&times;100 m</span>
                             <span class="tech-badge">CRS: UTM 49N (EPSG:32649)</span>
-                            <span class="tech-badge">Pembobotan AHP (CR &le; 0,10)</span>
                             <span class="tech-badge">Periode: 2015–2025</span>
                         </div>
                     </div>
@@ -1196,14 +1076,14 @@
                     <span class="step-number">02</span>
                     <i class="ph ph-sliders-horizontal"></i>
                     <h3>Ekstraksi &amp; Reklasifikasi</h3>
-                    <p>Perhitungan indeks spektral (NDMI, NDVI, NBR, LST) di Google Earth Engine, analisis jarak (<i>Euclidean Distance</i>), serta reklasifikasi tiap parameter ke skala skor 1–4.</p>
+                    <p>Perhitungan indeks spektral (NDMI, NDVI, LST) di Google Earth Engine, analisis jarak (<i>Euclidean Distance</i>), serta reklasifikasi tiap parameter ke skala skor 1–4.</p>
                 </div>
 
                 <div class="card-step">
                     <span class="step-number">03</span>
                     <i class="ph ph-scales"></i>
                     <h3>Pembobotan AHP</h3>
-                    <p>Penentuan bobot objektif untuk 3 kriteria utama dan 11 sub-kriteria melalui <i>Analytic Hierarchy Process</i> (AHP) yang teruji konsistensinya (CR &le; 0,10).</p>
+                    <p>Penentuan bobot objektif untuk 3 kriteria utama dan sub-kriteria melalui <i>Analytic Hierarchy Process</i> (AHP) yang teruji konsistensinya (CR &le; 0,10).</p>
                 </div>
 
                 <div class="card-step">
@@ -1222,11 +1102,11 @@
             </div>
         </section>
 
-        <!-- SECTION 2: INDEKS BAHAYA, DROPDOWN BUTTON 11 PARAMETER & GRAFIK HOTSPOT 2015-2025 -->
+        <!-- SECTION 2: INDEKS BAHAYA & DROPDOWN PARAMETER MODEL -->
         <section id="skoringSection" class="section-padding">
             <div class="section-title-box">
                 <h2>Klasifikasi Indeks &amp; Parameter Model</h2>
-                <p>Integrasi 11 parameter lingkungan dan antropogenik ke dalam 4 kelas <i>Safety Level</i> serta grafik tren tahunan titik panas (<i>hotspot</i>) periode 2015–2025.</p>
+                <p>Integrasi 10 parameter lingkungan dan antropogenik ke dalam 4 kelas <i>Safety Level</i>.</p>
             </div>
 
             <div class="scoring-guide-wrapper">
@@ -1273,17 +1153,15 @@
                     </div>
                 </div>
 
-                <!-- 2. BAGIAN BAWAH 2 KOLOM: KIRI DROPDOWN 11 PARAMETER, KANAN GRAFIK HOTSPOT 2015-2025 -->
-                <div class="bottom-split-grid">
-
-                    <!-- KOLOM KIRI: PARAMETER MODEL -->
+                <!-- 2. PARAMETER MODEL -->
+                <div class="parameter-section-wrap">
                     <div class="split-card">
                         <div class="split-card-header">
                             <h4><i class="ph-fill ph-sliders-horizontal"></i> Parameter Model</h4>
-                            <span class="period-tag">11 Parameter</span>
+                            <span class="period-tag">10 Parameter</span>
                         </div>
 
-                        <!-- 1. PARAMETER BIOFISIK DAN BAHAN BAKAR (5 PARAMETER) -->
+                        <!-- 1. PARAMETER BIOFISIK DAN BAHAN BAKAR -->
                         <div class="param-group">
                             <button type="button" class="param-group-btn" onclick="toggleParamGroup('grpBiofisik', this)">
                                 <span>Parameter Biofisik dan Bahan Bakar</span>
@@ -1314,16 +1192,10 @@
                                         <span>Indikator beban bahan bakar dan kerapatan biomassa</span>
                                     </div>
                                 </div>
-                                <div class="sub-param-row">
-                                    <div>
-                                        <strong>Keparahan Terbakar (NBR)</strong>
-                                        <span>Deteksi bekas kebakaran dan tingkat pemulihan vegetasi</span>
-                                    </div>
-                                </div>
                             </div>
                         </div>
 
-                        <!-- 2. PARAMETER ANTROPOGENIK DAN PEMICU (2 PARAMETER) -->
+                        <!-- 2. PARAMETER ANTROPOGENIK DAN PEMICU -->
                         <div class="param-group">
                             <button type="button" class="param-group-btn" onclick="toggleParamGroup('grpAntropogenik', this)">
                                 <span>Parameter Antropogenik dan Pemicu</span>
@@ -1345,7 +1217,7 @@
                             </div>
                         </div>
 
-                        <!-- 3. PARAMETER IKLIM, TOPOGRAFI, DAN HIDROLOGI (4 PARAMETER) -->
+                        <!-- 3. PARAMETER IKLIM, TOPOGRAFI, DAN HIDROLOGI -->
                         <div class="param-group" style="margin-bottom: 0;">
                             <button type="button" class="param-group-btn" onclick="toggleParamGroup('grpIklim', this)">
                                 <span>Parameter Iklim, Topografi, dan Hidrologi</span>
@@ -1379,97 +1251,6 @@
                             </div>
                         </div>
                     </div>
-
-                    <!-- KOLOM KANAN: GRAFIK STATISTIK HOTSPOT 2015 - 2025 -->
-                    <div class="split-card">
-                        <div class="split-card-header">
-                            <h4><i class="ph-fill ph-chart-bar"></i> Tren Titik Panas Tahunan</h4>
-                            <span class="period-tag">2015 – 2025</span>
-                        </div>
-
-                        <div class="hotspot-summary-row">
-                            <div class="hotspot-mini-stat">
-                                <div class="val">48.632</div>
-                                <div class="lbl">Total Hotspot</div>
-                            </div>
-                            <div class="hotspot-mini-stat">
-                                <div class="val">11.804</div>
-                                <div class="lbl">Puncak (2019)</div>
-                            </div>
-                            <div class="hotspot-mini-stat">
-                                <div class="val">4.421</div>
-                                <div class="lbl">Rata-rata / Thn</div>
-                            </div>
-                        </div>
-
-                        <div class="yearly-chart-box">
-                            <div class="yearly-bars-grid">
-                                <div class="year-col">
-                                    <span class="year-val-label">10.940</span>
-                                    <div class="year-bar" style="height: 85%;"></div>
-                                </div>
-                                <div class="year-col">
-                                    <span class="year-val-label">1.420</span>
-                                    <div class="year-bar" style="height: 15%;"></div>
-                                </div>
-                                <div class="year-col">
-                                    <span class="year-val-label">980</span>
-                                    <div class="year-bar" style="height: 11%;"></div>
-                                </div>
-                                <div class="year-col">
-                                    <span class="year-val-label">4.612</span>
-                                    <div class="year-bar" style="height: 38%;"></div>
-                                </div>
-                                <div class="year-col">
-                                    <span class="year-val-label">11.804</span>
-                                    <div class="year-bar" style="height: 92%;"></div>
-                                </div>
-                                <div class="year-col">
-                                    <span class="year-val-label">1.154</span>
-                                    <div class="year-bar" style="height: 13%;"></div>
-                                </div>
-                                <div class="year-col">
-                                    <span class="year-val-label">1.890</span>
-                                    <div class="year-bar" style="height: 19%;"></div>
-                                </div>
-                                <div class="year-col">
-                                    <span class="year-val-label">1.832</span>
-                                    <div class="year-bar" style="height: 18%;"></div>
-                                </div>
-                                <div class="year-col">
-                                    <span class="year-val-label">8.740</span>
-                                    <div class="year-bar" style="height: 68%;"></div>
-                                </div>
-                                <div class="year-col">
-                                    <span class="year-val-label">2.910</span>
-                                    <div class="year-bar" style="height: 25%;"></div>
-                                </div>
-                                <div class="year-col">
-                                    <span class="year-val-label">2.350</span>
-                                    <div class="year-bar" style="height: 21%;"></div>
-                                </div>
-                            </div>
-
-                            <div class="year-axis-labels">
-                                <span>2015</span>
-                                <span>2016</span>
-                                <span>2017</span>
-                                <span>2018</span>
-                                <span>2019</span>
-                                <span>2020</span>
-                                <span>2021</span>
-                                <span>2022</span>
-                                <span>2023</span>
-                                <span>2024</span>
-                                <span>2025</span>
-                            </div>
-                        </div>
-
-                        <p class="chart-footnote">
-                            Grafik menunjukkan dinamika jumlah kemunculan titik panas (<i>hotspot</i>) tahunan di Provinsi Kalimantan Barat berdasarkan sensor satelit NASA FIRMS (MODIS &amp; VIIRS) dan data SiPongi KLHK pada periode 2015–2025.
-                        </p>
-                    </div>
-
                 </div>
             </div>
         </section>
@@ -1534,43 +1315,6 @@
 
     <!-- SCRIPT -->
     <script>
-        const yearlyHotspotData = [
-            { year: '2015', count: 10940, phase: 'train' },
-            { year: '2016', count: 1420,  phase: 'train' },
-            { year: '2017', count: 980,   phase: 'train' },
-            { year: '2018', count: 4612,  phase: 'train' },
-            { year: '2019', count: 11804, phase: 'train' },
-            { year: '2020', count: 1154,  phase: 'train' },
-            { year: '2021', count: 1890,  phase: 'train' },
-            { year: '2022', count: 1832,  phase: 'train' },
-            { year: '2023', count: 8740,  phase: 'val' },
-            { year: '2024', count: 2910,  phase: 'val' },
-            { year: '2025', count: 2350,  phase: 'val' }
-        ];
-
-        function renderYearlyHotspotChart() {
-            const chartContainer = document.getElementById('yearlyHotspotChart');
-            const labelContainer = document.getElementById('yearlyHotspotLabels');
-            if (!chartContainer || !labelContainer) return;
-
-            const maxVal = Math.max(...yearlyHotspotData.map(d => d.count));
-
-            chartContainer.innerHTML = yearlyHotspotData.map(item => {
-                const heightPct = Math.max(8, Math.round((item.count / maxVal) * 100));
-                const barClass = item.phase === 'val' ? 'year-bar val-phase' : 'year-bar';
-                return `
-                    <div class="year-col" title="Tahun ${item.year}: ${item.count.toLocaleString('id-ID')} hotspot">
-                        <span class="year-val-label">${item.count.toLocaleString('id-ID')}</span>
-                        <div class="${barClass}" style="height: ${heightPct}%;"></div>
-                    </div>
-                `;
-            }).join('');
-
-            labelContainer.innerHTML = yearlyHotspotData.map(item => `
-                <span>${item.year.slice(2)}</span>
-            `).join('');
-        }
-
         function toggleParamGroup(groupId, btnElement) {
             const content = document.getElementById(groupId);
             const icon = btnElement.querySelector('i');
@@ -1602,12 +1346,11 @@
             if (icon) icon.className = 'ph ph-list';
         }
 
-        // Default Light Mode & Render Grafik
+        // Default Light Mode
         window.addEventListener('DOMContentLoaded', () => {
             const savedTheme = localStorage.getItem('theme') || 'light';
             document.documentElement.setAttribute('data-theme', savedTheme);
             document.getElementById('themeIcon').className = savedTheme === 'light' ? 'ph ph-moon' : 'ph ph-sun';
-            renderYearlyHotspotChart();
         });
 
         const themeToggleBtn = document.getElementById('themeToggle');
