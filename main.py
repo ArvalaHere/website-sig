@@ -10,6 +10,10 @@ import httpx
 import numpy as np
 import rasterio
 
+from fastapi import HTTPException, Query
+from pathlib import Path
+import json
+
 import os
 from pathlib import Path
 
@@ -372,3 +376,19 @@ async def get_firms_hotspots(
         return {**geojson_data, "features": filtered}
 
     return geojson_data
+
+HOTSPOT_DIR = Path(__file__).resolve().parent / "data" / "hotspots"
+
+@app.get("/api/firms/hotspots")
+def get_firms_hotspots(
+    day_range: int = Query(default=5, ge=1, le=5),
+    year: int | None = Query(default=None, ge=2015, le=2025),
+):
+    if year is not None:
+        cached_file = HOTSPOT_DIR / f"hotspot_{year}.geojson"
+        if not cached_file.exists():
+            raise HTTPException(
+                status_code=404,
+                detail=f"Historical hotspot data for {year} not found ({cached_file.name}).",
+            )
+        return json.loads(cached_file.read_text(encoding="utf-8"))

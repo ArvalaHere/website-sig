@@ -517,3 +517,110 @@ document.addEventListener('keydown', (e) => {
         closeHazardModal();
     }
 });
+
+const historicalHotspotState = {
+  year: 2025,
+  opacity: 0.85,
+  layerGroup: L.layerGroup(),
+};
+
+function historicalHotspotMarkerStyle(feature, opacity = 0.85) {
+  const conf = String(feature?.properties?.confidence ?? "").toLowerCase();
+  const isHigh = conf === "h" || conf === "high" || Number(conf) >= 80;
+  return {
+    radius: isHigh ? 5.5 : 4,
+    fillColor: isHigh ? "#b91c1c" : "#ea580c",
+    color: "#ffffff",
+    weight: 1,
+    opacity,
+    fillOpacity: opacity,
+  };
+}
+
+function applyHistoricalHotspotOpacity(opacity) {
+  historicalHotspotState.opacity = opacity;
+  historicalHotspotState.layerGroup.eachLayer((subGroup) => {
+    if (typeof subGroup.eachLayer === "function") {
+      subGroup.eachLayer((marker) => {
+        if (typeof marker.setStyle === "function" && marker.feature) {
+          marker.setStyle(historicalHotspotMarkerStyle(marker.feature, opacity));
+        }
+      });
+    }
+  });
+}
+
+async function renderHistoricalHotspots(year) {
+  const checkbox = document.getElementById("historicalHotspotCheckbox");
+  historicalHotspotState.layerGroup.clearLayers();
+
+  if (!checkbox || !checkbox.checked) {
+    if (map.hasLayer(historicalHotspotState.layerGroup)) {
+      map.removeLayer(historicalHotspotState.layerGroup);
+    }
+    return;
+  }
+
+  const url = `${API_BASE}/api/firms/hotspots?year=${encodeURIComponent(year)}`;
+  const res = await fetch(url);
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`Historical hotspot error (${res.status}): ${text}`);
+  }
+
+  const geojson = await res.json();
+  const geoLayer = L.geoJSON(geojson, {
+    pointToLayer: (feature, latlng) =>
+      L.circleMarker(latlng, historicalHotspotMarkerStyle(feature, historicalHotspotState.opacity)),
+    onEachFeature: (feature, layer) => {
+      const p = feature.properties || {};
+      layer.bindPopup(
+        `<strong>Hotspot Historis (${year})</strong><br>` +
+        `Tanggal: ${p.acq_date || "-"} ${p.acq_time || ""}<br>` +
+        `Satelit: ${p.satellite || "-"} (${p.instrument || "-"})<br>` +
+        `Confidence: ${p.confidence || "-"}<br>` +
+        `FRP: ${p.frp || "-"}`
+      );
+    },
+  });
+
+  historicalHotspotState.layerGroup.addLayer(geoLayer);
+  if (!map.hasLayer(historicalHotspotState.layerGroup)) {
+    historicalHotspotState.layerGroup.addTo(map);
+  }
+}
+
+function toggleHistoricalHotspotLayer(checkboxEl) {
+  const card = checkboxEl.closest('.param-item-card[data-layer="hotspot_historical"]');
+  const year = Number(card?.dataset.year || historicalHotspotState.year || 2025);
+  historicalHotspotState.year = year;
+  renderHistoricalHotspots(year).catch((err) => console.error(err));
+}
+
+function selectHistoricalHotspotYear(btnEl, year) {
+  const card = btnEl.closest('.param-item-card[data-layer="hotspot_historical"]');
+  if (card) {
+    card.querySelectorAll(".year-chip").forEach((chip) => chip.classList.remove("active"));
+    card.dataset.year = String(year);
+  }
+  btnEl.classList.add("active");
+  historicalHotspotState.year = Number(year);
+
+  const checkbox = document.getElementById("historicalHotspotCheckbox");
+  if (checkbox && !checkbox.checked) {
+    checkbox.checked = true;
+  }
+
+  renderHistoricalHotspots(historicalHotspotState.year).catch((err) => console.error(err));
+}
+
+function handleHistoricalHotspotOpacity(sliderEl) {
+  const pct = Number(sliderEl.value || 85);
+  const tooltip = sliderEl.closest(".slider-track-wrap")?.querySelector(".slider-tooltip");
+  if (tooltip) tooltip.textContent = String(pct);
+
+  const card = sliderEl.closest('.param-item-card[data-layer="hotspot_historical"]');
+  if (card) card.dataset.opacity = String(pct);
+
+  applyHistoricalHotspotOpacity(pct / 100);
+}

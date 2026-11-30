@@ -1649,6 +1649,41 @@
                             </div>
                         </div>
 
+                        <!-- Hotspot Historis FIRMS (2015-2025) -->
+                        <div class="param-item-card" data-layer="hotspot_historical" data-type="multi" data-year="2025" data-opacity="85">
+                            <div class="param-top-row">
+                                <label class="param-check-left">
+                                    <input type="checkbox" id="historicalHotspotCheckbox" onchange="toggleHistoricalHotspotLayer(this)">
+                                    <span>Hotspot Historis (2015–2025)</span>
+                                </label>
+                                <div class="top-opacity-control" title="Transparansi Layer">
+                                    <i class="ph ph-drop-half-bottom"></i>
+                                    <div class="slider-track-wrap">
+                                        <div class="slider-tooltip">85</div>
+                                        <input type="range" class="mini-range" min="0" max="100" value="85" oninput="handleHistoricalHotspotOpacity(this)">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="param-bottom-row">
+                                <div class="year-selector-wrap">
+                                    <span class="year-label"><i class="ph ph-calendar-blank"></i> Tahun:</span>
+                                    <div class="year-chip-list" id="historicalHotspotYearChips">
+                                        <button type="button" class="year-chip" onclick="selectHistoricalHotspotYear(this, 2015)">2015</button>
+                                        <button type="button" class="year-chip" onclick="selectHistoricalHotspotYear(this, 2016)">2016</button>
+                                        <button type="button" class="year-chip" onclick="selectHistoricalHotspotYear(this, 2017)">2017</button>
+                                        <button type="button" class="year-chip" onclick="selectHistoricalHotspotYear(this, 2018)">2018</button>
+                                        <button type="button" class="year-chip" onclick="selectHistoricalHotspotYear(this, 2019)">2019</button>
+                                        <button type="button" class="year-chip" onclick="selectHistoricalHotspotYear(this, 2020)">2020</button>
+                                        <button type="button" class="year-chip" onclick="selectHistoricalHotspotYear(this, 2021)">2021</button>
+                                        <button type="button" class="year-chip" onclick="selectHistoricalHotspotYear(this, 2022)">2022</button>
+                                        <button type="button" class="year-chip" onclick="selectHistoricalHotspotYear(this, 2023)">2023</button>
+                                        <button type="button" class="year-chip" onclick="selectHistoricalHotspotYear(this, 2024)">2024</button>
+                                        <button type="button" class="year-chip active" onclick="selectHistoricalHotspotYear(this, 2025)">2025</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
                         <!-- Simulasi Hotspot (Dummy Display Layer) -->
                         <div class="param-item-card" data-layer="hotspot_dummy" data-type="static" data-year="Demo Display" data-opacity="90">
                             <div class="param-top-row">
