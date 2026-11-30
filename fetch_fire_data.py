@@ -79,5 +79,5 @@ if __name__ == "__main__":
     if not MAP_KEY:
         raise SystemExit("FIRMS_MAP_KEY is missing in .env")
 
-    for yr in range(2015, 2026):
+    for yr in range(2019, 2026):
         download_year(yr)

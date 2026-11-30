@@ -10,8 +10,10 @@ const basemaps = {
     streets: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
 };
 
+// Koordinat Titik Tengah & Zoom Otomatis: Provinsi + 12 Kabupaten & 2 Kota Kalbar
 const focusRegions = {
     kalbar:      { center: [-0.4500, 110.6000], zoom: 8,  label: 'Provinsi Kalimantan Barat' },
+    // 12 Kabupaten
     bengkayang:  { center: [1.0250, 109.4083],  zoom: 12, label: 'Kabupaten Bengkayang' },
     kapuashulu:  { center: [-0.4500, 112.7500], zoom: 12, label: 'Kabupaten Kapuas Hulu' },
     kayongutara: { center: [-1.2472, 109.5458], zoom: 12, label: 'Kabupaten Kayong Utara' },
@@ -24,36 +26,40 @@ const focusRegions = {
     sanggau:     { center: [0.4500, 110.0917],  zoom: 12, label: 'Kabupaten Sanggau' },
     sekadau:     { center: [-0.0503, 110.9238], zoom: 12, label: 'Kabupaten Sekadau' },
     sintang:     { center: [0.1583, 112.0833],  zoom: 12, label: 'Kabupaten Sintang' },
+    // 2 Kota
     pontianak:   { center: [-0.0268, 109.3286], zoom: 12, label: 'Kota Pontianak' },
     singkawang:  { center: [0.8815, 109.0164],  zoom: 12, label: 'Kota Singkawang' }
 };
 
-// Dummy Fire Hotspot GeoJSON across West Kalimantan for visual demonstration
+// Sampel Simulasi Titik Panas (18 Titik Dummy Display)
 const DUMMY_HOTSPOTS_GEOJSON = {
     type: "FeatureCollection",
     features: [
-        { type: "Feature", geometry: { type: "Point", coordinates: [110.1245, -1.7820] }, properties: { lokasi: "Kec. Matan Hilir Selatan, Kab. Ketapang", confidence: "high", frp: 42.8, lahan: "Gambut Dalam", tanggal: "Simulasi Demo" } },
-        { type: "Feature", geometry: { type: "Point", coordinates: [110.2890, -1.6150] }, properties: { lokasi: "Kec. Delta Pawan, Kab. Ketapang", confidence: "nominal", frp: 19.4, lahan: "Semak Belukar", tanggal: "Simulasi Demo" } },
-        { type: "Feature", geometry: { type: "Point", coordinates: [110.6412, -2.1430] }, properties: { lokasi: "Kec. Kendawangan, Kab. Ketapang", confidence: "high", frp: 56.1, lahan: "Lahan Gambut", tanggal: "Simulasi Demo" } },
-        { type: "Feature", geometry: { type: "Point", coordinates: [109.4820, -0.5890] }, properties: { lokasi: "Kec. Rasau Jaya, Kab. Kubu Raya", confidence: "high", frp: 38.5, lahan: "Gambut Terdegradasi", tanggal: "Simulasi Demo" } },
-        { type: "Feature", geometry: { type: "Point", coordinates: [109.3910, -0.4420] }, properties: { lokasi: "Kec. Sungai Raya, Kab. Kubu Raya", confidence: "nominal", frp: 15.2, lahan: "Perkebunan", tanggal: "Simulasi Demo" } },
-        { type: "Feature", geometry: { type: "Point", coordinates: [109.6125, -0.7510] }, properties: { lokasi: "Kec. Terentang, Kab. Kubu Raya", confidence: "high", frp: 47.0, lahan: "Gambut Dalam", tanggal: "Simulasi Demo" } },
-        { type: "Feature", geometry: { type: "Point", coordinates: [109.5910, -1.1980] }, properties: { lokasi: "Kec. Sukadana, Kab. Kayong Utara", confidence: "high", frp: 33.9, lahan: "Penyangga Taman Nasional", tanggal: "Simulasi Demo" } },
-        { type: "Feature", geometry: { type: "Point", coordinates: [109.3420, 1.3850] }, properties: { lokasi: "Kec. Tebas, Kab. Sambas", confidence: "nominal", frp: 14.7, lahan: "Lahan Terbuka", tanggal: "Simulasi Demo" } },
-        { type: "Feature", geometry: { type: "Point", coordinates: [109.4510, 1.0420] }, properties: { lokasi: "Kec. Bengkayang, Kab. Bengkayang", confidence: "low", frp: 8.6, lahan: "Pertanian Lahan Kering", tanggal: "Simulasi Demo" } },
-        { type: "Feature", geometry: { type: "Point", coordinates: [108.9210, 0.3820] }, properties: { lokasi: "Kec. Mempawah Hilir, Kab. Mempawah", confidence: "nominal", frp: 21.3, lahan: "Lahan Gambut", tanggal: "Simulasi Demo" } },
-        { type: "Feature", geometry: { type: "Point", coordinates: [109.7120, 0.0950] }, properties: { lokasi: "Kec. Ngabang, Kab. Landak", confidence: "nominal", frp: 17.8, lahan: "Semak Belukar", tanggal: "Simulasi Demo" } },
-        { type: "Feature", geometry: { type: "Point", coordinates: [110.1450, 0.4120] }, properties: { lokasi: "Kec. Kapuas, Kab. Sanggau", confidence: "high", frp: 29.4, lahan: "Perkebunan", tanggal: "Simulasi Demo" } },
-        { type: "Feature", geometry: { type: "Point", coordinates: [110.9050, -0.0410] }, properties: { lokasi: "Kec. Sekadau Hilir, Kab. Sekadau", confidence: "nominal", frp: 16.5, lahan: "Semak Belukar", tanggal: "Simulasi Demo" } },
-        { type: "Feature", geometry: { type: "Point", coordinates: [111.4920, 0.0720] }, properties: { lokasi: "Kec. Sintang, Kab. Sintang", confidence: "high", frp: 35.2, lahan: "Lahan Gambut", tanggal: "Simulasi Demo" } },
-        { type: "Feature", geometry: { type: "Point", coordinates: [111.7850, -0.7920] }, properties: { lokasi: "Kec. Nanga Pinoh, Kab. Melawi", confidence: "nominal", frp: 18.9, lahan: "Hutan Sekunder", tanggal: "Simulasi Demo" } },
-        { type: "Feature", geometry: { type: "Point", coordinates: [112.6810, 0.8420] }, properties: { lokasi: "Kec. Batang Lupar, Kab. Kapuas Hulu", confidence: "high", frp: 44.6, lahan: "Rawa Gambut Danau Sentarum", tanggal: "Simulasi Demo" } },
-        { type: "Feature", geometry: { type: "Point", coordinates: [112.9210, 0.6540] }, properties: { lokasi: "Kec. Putussibau Utara, Kab. Kapuas Hulu", confidence: "nominal", frp: 22.1, lahan: "Hutan Sekunder", tanggal: "Simulasi Demo" } },
-        { type: "Feature", geometry: { type: "Point", coordinates: [109.0450, 0.8710] }, properties: { lokasi: "Kec. Singkawang Selatan, Kota Singkawang", confidence: "low", frp: 9.8, lahan: "Semak Belukar", tanggal: "Simulasi Demo" } }
+        { type: "Feature", geometry: { type: "Point", coordinates: [110.1842, -1.7825] }, properties: { lokasi: "Kec. Matan Hilir Selatan, Ketapang", lahan: "Gambut Dalam", confidence: "high", frp: 48.6 } },
+        { type: "Feature", geometry: { type: "Point", coordinates: [110.4210, -1.9120] }, properties: { lokasi: "Kec. Kendawangan, Ketapang", lahan: "Semak Belukar Gambut", confidence: "high", frp: 62.1 } },
+        { type: "Feature", geometry: { type: "Point", coordinates: [110.6890, -1.5240] }, properties: { lokasi: "Kec. Sandai, Ketapang", lahan: "Perkebunan / Lahan Terbuka", confidence: "nominal", frp: 24.3 } },
+        { type: "Feature", geometry: { type: "Point", coordinates: [109.9510, -1.2420] }, properties: { lokasi: "Kec. Simpang Hilir, Kayong Utara", lahan: "Gambut Pesisir", confidence: "high", frp: 51.4 } },
+        { type: "Feature", geometry: { type: "Point", coordinates: [110.0820, -1.0890] }, properties: { lokasi: "Kec. Teluk Batang, Kayong Utara", lahan: "Lahan Gambut Terdegradasi", confidence: "nominal", frp: 29.8 } },
+        { type: "Feature", geometry: { type: "Point", coordinates: [109.5210, -0.4890] }, properties: { lokasi: "Kec. Rasau Jaya, Kubu Raya", lahan: "Gambut Pertanian", confidence: "high", frp: 44.2 } },
+        { type: "Feature", geometry: { type: "Point", coordinates: [109.7120, -0.6420] }, properties: { lokasi: "Kec. Terentang, Kubu Raya", lahan: "Hutan Rawa Gambut", confidence: "high", frp: 57.9 } },
+        { type: "Feature", geometry: { type: "Point", coordinates: [109.3890, -0.2410] }, properties: { lokasi: "Kec. Sungai Raya, Kubu Raya", lahan: "Semak Belukar", confidence: "nominal", frp: 19.5 } },
+        { type: "Feature", geometry: { type: "Point", coordinates: [109.0450, 0.3620] },  properties: { lokasi: "Kec. Mempawah Hilir, Mempawah", lahan: "Gambut Pesisir", confidence: "nominal", frp: 22.7 } },
+        { type: "Feature", geometry: { type: "Point", coordinates: [109.3180, 1.3840] },  properties: { lokasi: "Kec. Tebas, Sambas", lahan: "Lahan Terbuka", confidence: "low", frp: 12.4 } },
+        { type: "Feature", geometry: { type: "Point", coordinates: [109.5610, 1.1240] },  properties: { lokasi: "Kec. Ledo, Bengkayang", lahan: "Pertanian Lahan Kering", confidence: "nominal", frp: 18.9 } },
+        { type: "Feature", geometry: { type: "Point", coordinates: [109.9410, 0.3910] },  properties: { lokasi: "Kec. Ngabang, Landak", lahan: "Semak Belukar", confidence: "low", frp: 11.2 } },
+        { type: "Feature", geometry: { type: "Point", coordinates: [110.5820, 0.1450] },  properties: { lokasi: "Kec. Kapuas, Sanggau", lahan: "Perkebunan", confidence: "nominal", frp: 27.6 } },
+        { type: "Feature", geometry: { type: "Point", coordinates: [110.8920, 0.0210] },  properties: { lokasi: "Kec. Sekadau Hilir, Sekadau", lahan: "Semak Belukar", confidence: "low", frp: 14.0 } },
+        { type: "Feature", geometry: { type: "Point", coordinates: [111.5120, 0.0890] },  properties: { lokasi: "Kec. Sintang, Sintang", lahan: "Hutan Sekunder", confidence: "nominal", frp: 21.5 } },
+        { type: "Feature", geometry: { type: "Point", coordinates: [111.7620, -0.3510] }, properties: { lokasi: "Kec. Nanga Pinoh, Melawi", lahan: "Pertanian Campuran", confidence: "low", frp: 13.8 } },
+        { type: "Feature", geometry: { type: "Point", coordinates: [112.8810, 0.8420] },  properties: { lokasi: "Kec. Putussibau Selatan, Kapuas Hulu", lahan: "Rawa Gambut Pedalaman", confidence: "high", frp: 39.4 } },
+        { type: "Feature", geometry: { type: "Point", coordinates: [109.0120, 0.8910] },  properties: { lokasi: "Kec. Singkawang Timur, Singkawang", lahan: "Semak Belukar", confidence: "low", frp: 10.6 } }
     ]
 };
 
+// Penyimpanan Instance Layer Leaflet (Sinkron dengan data-layer di DASHBOARD_4.html)
 const parameterLayers = {
+    batas_provinsi: null,
+    batas_kabkota: null,
     sebaran_gambut: null,
     tutupan_lahan: null,
     ndmi: null,
@@ -67,133 +73,73 @@ const parameterLayers = {
     elevasi: null,
     bahaya_karhutla: null,
     hotspot: null,
-    hotspot_dummy: null,
-    safety_map: null
+    hotspot_dummy: null
 };
 
-const layerStates = {};
+// State Tahun & Opacity per Layer
+const layerStates = {
+    batas_provinsi:  { year: 'RBI 50K', opacity: 0.80 },
+    batas_kabkota:   { year: 'RBI 50K', opacity: 0.85 },
+    sebaran_gambut:  { year: '2019', opacity: 0.80 },
+    tutupan_lahan:   { year: '2021', opacity: 0.80 },
+    ndmi:            { year: '2025', opacity: 0.80 },
+    ndvi:            { year: '2025', opacity: 0.80 },
+    nbr:             { year: '2025', opacity: 0.80 },
+    permukiman:      { year: 'RBI 50K', opacity: 0.80 },
+    jaringan_jalan:  { year: 'RBI 50K', opacity: 0.80 },
+    temperatur:      { year: '2025', opacity: 0.80 },
+    badan_air:       { year: 'RBI 50K', opacity: 0.80 },
+    slope:           { year: 'SRTM 30m', opacity: 0.80 },
+    elevasi:         { year: 'SRTM 30m', opacity: 0.80 },
+    bahaya_karhutla: { year: '2025', opacity: 0.80 },
+    hotspot:         { year: 'NRT 5 Hari', opacity: 0.85 },
+    hotspot_dummy:   { year: 'Demo Display', opacity: 0.90 }
+};
 
-window.addEventListener('DOMContentLoaded', () => {
-    const savedTheme = localStorage.getItem('theme') || 'light';
-    document.documentElement.setAttribute('data-theme', savedTheme);
-    const icon = document.getElementById('themeIcon');
-    if (icon) icon.className = savedTheme === 'dark' ? 'ph ph-sun' : 'ph ph-moon';
-
-    const themeToggleBtn = document.getElementById('themeToggle');
-    if (themeToggleBtn) {
-        themeToggleBtn.addEventListener('click', () => {
-            const current = document.documentElement.getAttribute('data-theme') || 'light';
-            const target = current === 'dark' ? 'light' : 'dark';
-            document.documentElement.setAttribute('data-theme', target);
-            localStorage.setItem('theme', target);
-            const themeIcon = document.getElementById('themeIcon');
-            if (themeIcon) themeIcon.className = target === 'dark' ? 'ph ph-sun' : 'ph ph-moon';
-        });
-    }
-
-    document.querySelectorAll('.param-item-card').forEach(card => {
-        const layerKey = card.getAttribute('data-layer');
-        const initYear = card.getAttribute('data-year');
-        const initOpacity = parseInt(card.getAttribute('data-opacity'), 10);
-        layerStates[layerKey] = { year: initYear, opacity: initOpacity / 100 };
-
-        card.querySelectorAll('input[type="range"].mini-range').forEach(slider => {
-            updateTooltipPosition(slider);
-            slider.addEventListener('mousedown', () => slider.parentElement.classList.add('dragging'));
-            slider.addEventListener('touchstart', () => slider.parentElement.classList.add('dragging'));
-        });
-    });
-
-    window.addEventListener('mouseup', () => {
-        document.querySelectorAll('.slider-track-wrap.dragging').forEach(el => el.classList.remove('dragging'));
-    });
-    window.addEventListener('touchend', () => {
-        document.querySelectorAll('.slider-track-wrap.dragging').forEach(el => el.classList.remove('dragging'));
-    });
-
-    spatialMap = L.map('spatialMap', {
-        center: focusRegions.kalbar.center,
-        zoom: focusRegions.kalbar.zoom,
-        zoomControl: false
-    });
-
-    L.control.zoom({ position: 'topright' }).addTo(spatialMap);
-    L.control.scale({ position: 'bottomleft', imperial: false }).addTo(spatialMap);
-
-    currentBasemapLayer = L.tileLayer(basemaps.satellite, {
-        maxZoom: 19,
-        attribution: 'Esri World Imagery | <a href="https://www.openstreetmap.org/copyright" target="_blank">OSM</a>'
-    }).addTo(spatialMap);
-
-    spatialMap.on('mousemove', (e) => {
-        document.getElementById('coordTrackerText').innerText =
-            `Lat: ${e.latlng.lat.toFixed(5)} | Lng: ${e.latlng.lng.toFixed(5)}`;
-    });
-
-    // Load default checked layers (e.g., bahaya_karhutla)
-    document.querySelectorAll('.param-item-card input[type="checkbox"]:checked').forEach(cb => {
-        const card = cb.closest('.param-item-card');
-        const key = card && card.getAttribute('data-layer');
-        if (key) toggleParameterLayer(key, cb);
-    });
-
-    const sidebar = document.getElementById('spatialSidebar');
-    const resizer = document.getElementById('sidebarResizer');
-
-    if (sidebar && resizer) {
-        let isResizing = false;
-
-        resizer.addEventListener('mousedown', (e) => {
-            isResizing = true;
-            resizer.classList.add('resizing');
-            sidebar.style.transition = 'none';
-            document.body.style.cursor = 'col-resize';
-            document.body.style.userSelect = 'none';
-            e.preventDefault();
-        });
-
-        document.addEventListener('mousemove', (e) => {
-            if (!isResizing) return;
-
-            const sidebarRect = sidebar.getBoundingClientRect();
-            const newWidth = e.clientX - sidebarRect.left;
-
-            if (newWidth >= 280 && newWidth <= 650) {
-                sidebar.style.width = `${newWidth}px`;
-                if (spatialMap && spatialMap.invalidateSize) {
-                    spatialMap.invalidateSize();
-                }
-            }
-        });
-
-        document.addEventListener('mouseup', () => {
-            if (isResizing) {
-                isResizing = false;
-                resizer.classList.remove('resizing');
-                sidebar.style.transition = '';
-                document.body.style.cursor = '';
-                document.body.style.userSelect = '';
-
-                if (spatialMap && spatialMap.invalidateSize) {
-                    spatialMap.invalidateSize();
-                }
-            }
-        });
-    }
-});
-
+// Posisi Tooltip Angka di Atas Slider
 function updateTooltipPosition(slider) {
-    const min = parseFloat(slider.min);
-    const max = parseFloat(slider.max);
+    const min = parseFloat(slider.min) || 0;
+    const max = parseFloat(slider.max) || 100;
     const val = parseFloat(slider.value);
     const pct = ((val - min) / (max - min)) * 100;
-    const tooltip = slider.parentElement.querySelector('.slider-tooltip');
+    const tooltip = slider.parentElement && slider.parentElement.querySelector('.slider-tooltip');
     if (tooltip) {
         const clampedPct = Math.min(Math.max(pct, 10), 90);
         tooltip.style.left = `${clampedPct}%`;
+        tooltip.innerText = Math.round(val);
     }
 }
 
+// Pemuat Batas Administrasi dari GeoJSON Lokal (assets/batas_provinsi.geojson & assets/batas_kabkota.geojson)
+async function fetchAdminBoundaryLayer(layerKey, opacity) {
+    const fileUrl = layerKey === 'batas_provinsi'
+        ? 'data/vectors/batas_provinsi.geojson'
+        : 'data/vectors/batas_kabkota.geojson';
+
+    const response = await fetch(fileUrl);
+    if (!response.ok) {
+        throw new Error(`File ${fileUrl} tidak ditemukan (HTTP ${response.status})`);
+    }
+    const geojson = await response.json();
+
+    const isProv = layerKey === 'batas_provinsi';
+    return L.geoJSON(geojson, {
+        style: () => ({
+            color: isProv ? '#ef4444' : '#f8fafc',
+            weight: isProv ? 2.5 : 1.3,
+            dashArray: isProv ? null : '4, 4',
+            opacity: opacity,
+            fillOpacity: 0
+        }),
+        onEachFeature: (feature, layer) => {
+            const p = feature.properties || {};
+            const nama = p.WADMKK || p.NAMOBJ || p.nama || p.name || (isProv ? 'Provinsi Kalimantan Barat' : 'Kabupaten/Kota');
+            layer.bindTooltip(nama, { sticky: true });
+        }
+    });
+}
+
+// Builder Layer Raster Tile dari Backend
 function buildRasterTileLayer(layerKey, year, opacity) {
     const query = year && !["RBI 50K", "SRTM 30m"].includes(year)
         ? `?year=${encodeURIComponent(year)}`
@@ -206,6 +152,7 @@ function buildRasterTileLayer(layerKey, year, opacity) {
     });
 }
 
+// Pemuat Titik Panas NASA FIRMS (NRT 5 Hari)
 async function fetchFirmsHotspotLayer(opacity) {
     const url = `${API_BASE_URL}/api/firms/hotspots?day_range=${FIRMS_DAY_RANGE}`;
     const response = await fetch(url);
@@ -244,6 +191,7 @@ async function fetchFirmsHotspotLayer(opacity) {
     return { layerGroup, count: features.length };
 }
 
+// Builder Simulasi Hotspot Dummy (18 Titik)
 function buildDummyHotspotLayer(opacity) {
     return L.geoJSON(DUMMY_HOTSPOTS_GEOJSON, {
         pointToLayer: (feature, latlng) => {
@@ -272,47 +220,73 @@ function buildDummyHotspotLayer(opacity) {
     });
 }
 
-async function selectParamYear(btn, layerKey, yearVal) {
-    const card = btn.closest('.param-item-card');
-    card.setAttribute('data-year', yearVal);
-    layerStates[layerKey].year = yearVal;
-
-    card.querySelectorAll('.year-chip').forEach(chip => chip.classList.remove('active'));
-    btn.classList.add('active');
-
-    const checkbox = card.querySelector('input[type="checkbox"]');
-    if (!checkbox || !checkbox.checked) return;
-
-    if (parameterLayers[layerKey] && spatialMap.hasLayer(parameterLayers[layerKey])) {
-        spatialMap.removeLayer(parameterLayers[layerKey]);
+// Inisialisasi Utama Saat Halaman Selesai Dimuat
+window.addEventListener('DOMContentLoaded', () => {
+    // 1. Tema Light / Dark Mode
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    const themeIcon = document.getElementById('themeIcon');
+    if (themeIcon) {
+        themeIcon.className = savedTheme === 'dark' ? 'ph ph-sun' : 'ph ph-moon';
     }
-    parameterLayers[layerKey] = buildRasterTileLayer(layerKey, yearVal, layerStates[layerKey].opacity);
-    parameterLayers[layerKey].addTo(spatialMap);
-    showToast(`Memuat ${layerKey.toUpperCase()} Tahun ${yearVal} (Opacity ${Math.round(layerStates[layerKey].opacity * 100)}%)`);
-}
 
-function handleParamOpacity(slider, layerKey) {
-    const opacityVal = parseInt(slider.value, 10);
-    const card = slider.closest('.param-item-card');
-    card.setAttribute('data-opacity', opacityVal);
-    layerStates[layerKey].opacity = opacityVal / 100;
+    const themeToggleBtn = document.getElementById('themeToggle');
+    if (themeToggleBtn) {
+        themeToggleBtn.addEventListener('click', () => {
+            const current = document.documentElement.getAttribute('data-theme') || 'light';
+            const target = current === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', target);
+            localStorage.setItem('theme', target);
+            if (themeIcon) {
+                themeIcon.className = target === 'dark' ? 'ph ph-sun' : 'ph ph-moon';
+            }
+        });
+    }
 
-    const tooltip = slider.parentElement.querySelector('.slider-tooltip');
-    if (tooltip) tooltip.innerText = `${opacityVal}`;
+    // 2. Inisialisasi Peta Leaflet (Fokus Provinsi Kalimantan Barat)
+    spatialMap = L.map('spatialMap', {
+        center: focusRegions.kalbar.center,
+        zoom: focusRegions.kalbar.zoom,
+        zoomControl: false
+    });
 
-    updateTooltipPosition(slider);
+    L.control.zoom({ position: 'topright' }).addTo(spatialMap);
+    L.control.scale({ position: 'bottomleft', imperial: false }).addTo(spatialMap);
 
-    const layer = parameterLayers[layerKey];
-    const op = layerStates[layerKey].opacity;
-    if (layer && spatialMap && spatialMap.hasLayer(layer)) {
-        if (typeof layer.setOpacity === 'function') {
-            layer.setOpacity(op);
-        } else if (typeof layer.setStyle === 'function') {
-            layer.setStyle({ opacity: op, fillOpacity: Math.min(0.92, op) });
+    currentBasemapLayer = L.tileLayer(basemaps.satellite, {
+        maxZoom: 19,
+        attribution: 'Esri World Imagery | WebGIS Karhutla Kalbar'
+    }).addTo(spatialMap);
+
+    // 3. Pelacak Koordinat Real-time
+    spatialMap.on('mousemove', (e) => {
+        const tracker = document.getElementById('coordTrackerText');
+        if (tracker) {
+            tracker.innerText = `Lat: ${e.latlng.lat.toFixed(5)} | Lng: ${e.latlng.lng.toFixed(5)}`;
         }
-    }
-}
+    });
 
+    // 4. Inisialisasi Posisi Tooltip Slider & Status Dragging
+    document.querySelectorAll('.slider-track-wrap input[type="range"]').forEach((slider) => {
+        const wrap = slider.closest('.slider-track-wrap');
+        updateTooltipPosition(slider);
+        slider.addEventListener('mousedown', () => wrap && wrap.classList.add('dragging'));
+        slider.addEventListener('touchstart', () => wrap && wrap.classList.add('dragging'));
+        window.addEventListener('mouseup', () => wrap && wrap.classList.remove('dragging'));
+        window.addEventListener('touchend', () => wrap && wrap.classList.remove('dragging'));
+    });
+
+    // 5. Muat Otomatis Layer yang Tercentang Awal di HTML (mis. Batas Provinsi Kalbar)
+    document.querySelectorAll('.param-item-card[data-layer]').forEach((card) => {
+        const key = card.getAttribute('data-layer');
+        const chk = card.querySelector('input[type="checkbox"]');
+        if (chk && chk.checked && (key === 'batas_provinsi' || key === 'batas_kabkota')) {
+            toggleParameterLayer(key, chk, true);
+        }
+    });
+});
+
+// Navigasi Zoom Wilayah Kajian (Provinsi & 14 Kab/Kota)
 function zoomToRegion(regionKey, resetSelect = false) {
     if (!regionKey) return;
 
@@ -328,43 +302,38 @@ function zoomToRegion(regionKey, resetSelect = false) {
     }
 }
 
+// Ganti Basemap (Satelit / Streets)
 function setBasemap(type, btn) {
     document.querySelectorAll('.basemap-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    if (currentBasemapLayer) spatialMap.removeLayer(currentBasemapLayer);
-    currentBasemapLayer = L.tileLayer(basemaps[type], { maxZoom: 19 }).addTo(spatialMap);
+    if (btn) btn.classList.add('active');
+    if (currentBasemapLayer && spatialMap) {
+        spatialMap.removeLayer(currentBasemapLayer);
+    }
+    if (spatialMap && basemaps[type]) {
+        currentBasemapLayer = L.tileLayer(basemaps[type], { maxZoom: 19 }).addTo(spatialMap);
+    }
 }
 
+// Buka / Tutup Accordion Kategori Parameter Layer
 function toggleParamGroup(groupId, btnElement) {
     const content = document.getElementById(groupId);
-    const icon = btnElement.querySelector('i');
-    const isCurrentlyOpen = content.classList.contains('active');
-
-    if (isCurrentlyOpen) {
-        content.classList.remove('active');
-        btnElement.classList.remove('is-open');
-        icon.className = 'ph ph-caret-down';
-    } else {
-        content.classList.add('active');
-        btnElement.classList.add('is-open');
-        icon.className = 'ph ph-caret-up';
+    if (!content) return;
+    const isOpen = content.classList.toggle('active');
+    if (btnElement) {
+        btnElement.classList.toggle('is-open', isOpen);
+        const icon = btnElement.querySelector('i');
+        if (icon) {
+            icon.className = isOpen ? 'ph ph-caret-up' : 'ph ph-caret-down';
+        }
     }
 }
 
-async function toggleParameterLayer(layerKey, checkboxEl) {
-    const isChecked = checkboxEl.checked;
-    const card = checkboxEl.closest('.param-item-card');
-    const dataType = card ? card.getAttribute('data-type') : 'multi';
+// Toggle On / Off Layer (Batas Administrasi, Parameter Raster, Bahaya, FIRMS, Dummy)
+async function toggleParameterLayer(layerKey, checkboxEl, silent = false) {
+    const isChecked = typeof checkboxEl === 'boolean' ? checkboxEl : Boolean(checkboxEl && checkboxEl.checked);
+    const state = layerStates[layerKey] || { year: '2025', opacity: 0.80 };
 
-    if (dataType === 'static' && card) {
-        const staticPill = card.querySelector('.static-year-pill');
-        if (staticPill) {
-            staticPill.classList.toggle('is-active', isChecked);
-        }
-    }
-
-    const state = layerStates[layerKey] || { year: '2025', opacity: 0.8 };
-
+    // Jika dimatikan (Unchecked)
     if (!isChecked) {
         if (parameterLayers[layerKey] && spatialMap && spatialMap.hasLayer(parameterLayers[layerKey])) {
             spatialMap.removeLayer(parameterLayers[layerKey]);
@@ -372,57 +341,142 @@ async function toggleParameterLayer(layerKey, checkboxEl) {
         return;
     }
 
-    if (layerKey === 'hotspot') {
-        showToast(`Mengambil titik panas FIRMS (${FIRMS_DAY_RANGE} hari terakhir)...`);
+    // 1. Batas Administrasi (GeoJSON Lokal)
+    if (layerKey === 'batas_provinsi' || layerKey === 'batas_kabkota') {
         try {
+            if (parameterLayers[layerKey] && spatialMap.hasLayer(parameterLayers[layerKey])) {
+                spatialMap.removeLayer(parameterLayers[layerKey]);
+            }
+            const boundaryLayer = await fetchAdminBoundaryLayer(layerKey, state.opacity);
+            parameterLayers[layerKey] = boundaryLayer;
+            boundaryLayer.addTo(spatialMap);
+            boundaryLayer.bringToFront();
+            if (!silent) {
+                showToast(`Layer "${layerKey.replace(/_/g, ' ').toUpperCase()}" aktif.`);
+            }
+        } catch (err) {
+            if (checkboxEl && typeof checkboxEl === 'object') checkboxEl.checked = false;
+            if (!silent) showToast(err.message);
+        }
+        return;
+    }
+
+    // 2. Titik Panas NASA FIRMS
+    if (layerKey === 'hotspot') {
+        try {
+            if (!silent) showToast('Memuat data titik panas NASA FIRMS...');
             if (parameterLayers.hotspot && spatialMap.hasLayer(parameterLayers.hotspot)) {
                 spatialMap.removeLayer(parameterLayers.hotspot);
             }
             const { layerGroup, count } = await fetchFirmsHotspotLayer(state.opacity);
             parameterLayers.hotspot = layerGroup;
             layerGroup.addTo(spatialMap);
-            showToast(`Titik Panas FIRMS (${FIRMS_DAY_RANGE} hari): ${count} titik ditemukan.`);
+            layerGroup.bringToFront();
+            if (!silent) showToast(`Titik Panas FIRMS aktif (${count} titik terdeteksi).`);
         } catch (err) {
-            checkboxEl.checked = false;
-            if (dataType === 'static' && card) {
-                const staticPill = card.querySelector('.static-year-pill');
-                if (staticPill) staticPill.classList.remove('is-active');
-            }
-            showToast(err.message);
+            if (checkboxEl && typeof checkboxEl === 'object') checkboxEl.checked = false;
+            if (!silent) showToast(err.message);
         }
         return;
     }
 
+    // 3. Simulasi Hotspot Dummy (18 Titik)
     if (layerKey === 'hotspot_dummy') {
         if (parameterLayers.hotspot_dummy && spatialMap.hasLayer(parameterLayers.hotspot_dummy)) {
             spatialMap.removeLayer(parameterLayers.hotspot_dummy);
         }
-        parameterLayers.hotspot_dummy = buildDummyHotspotLayer(state.opacity);
-        parameterLayers.hotspot_dummy.addTo(spatialMap);
-        showToast(`Simulasi Hotspot aktif (${DUMMY_HOTSPOTS_GEOJSON.features.length} titik dummy).`);
+        const dummyLayer = buildDummyHotspotLayer(state.opacity);
+        parameterLayers.hotspot_dummy = dummyLayer;
+        dummyLayer.addTo(spatialMap);
+        dummyLayer.bringToFront();
+        if (!silent) showToast('Simulasi Hotspot (18 Titik Sampel) aktif.');
         return;
     }
 
-    if (parameterLayers[layerKey] && spatialMap.hasLayer(parameterLayers[layerKey])) {
-        spatialMap.removeLayer(parameterLayers[layerKey]);
+    // 4. Layer Raster Parameter & Peta Bahaya Karhutla
+    if (!parameterLayers[layerKey]) {
+        parameterLayers[layerKey] = buildRasterTileLayer(layerKey, state.year, state.opacity);
+    } else if (parameterLayers[layerKey].setOpacity) {
+        parameterLayers[layerKey].setOpacity(state.opacity);
     }
-    const rasterLayer = buildRasterTileLayer(layerKey, state.year, state.opacity);
-    parameterLayers[layerKey] = rasterLayer;
-    rasterLayer.addTo(spatialMap);
-    showToast(`Layer "${layerKey.replace(/_/g, ' ').toUpperCase()}" (${state.year}, Opacity ${Math.round(state.opacity * 100)}%) aktif.`);
+
+    parameterLayers[layerKey].addTo(spatialMap);
+    if (!silent) {
+        showToast(`Layer "${layerKey.replace(/_/g, ' ').toUpperCase()}" (${state.year}) aktif.`);
+    }
 }
 
+// Ubah Transparansi (Opacity) Layer
+function handleParamOpacity(rangeEl, layerKey) {
+    const val = parseInt(rangeEl.value, 10);
+    const opacity = val / 100;
+    updateTooltipPosition(rangeEl);
+
+    if (layerStates[layerKey]) {
+        layerStates[layerKey].opacity = opacity;
+    }
+
+    const layer = parameterLayers[layerKey];
+    if (!layer || !spatialMap || !spatialMap.hasLayer(layer)) return;
+
+    if (layer.setStyle) {
+        // Layer Vektor GeoJSON (Batas Administrasi / CircleMarker)
+        layer.setStyle({
+            opacity: opacity,
+            fillOpacity: (layerKey === 'batas_provinsi' || layerKey === 'batas_kabkota')
+                ? 0
+                : Math.min(0.92, opacity)
+        });
+    } else if (layer.setOpacity) {
+        // Layer Raster Tile
+        layer.setOpacity(opacity);
+    }
+}
+
+// Pilih Tahun (2015–2025) pada Parameter Multi-Temporal
+async function selectParamYear(btnEl, layerKey, yearVal) {
+    const card = btnEl.closest('.param-item-card');
+    if (card) {
+        card.querySelectorAll('.year-chip').forEach(chip => chip.classList.remove('active'));
+        card.setAttribute('data-year', yearVal);
+    }
+    btnEl.classList.add('active');
+
+    if (layerStates[layerKey]) {
+        layerStates[layerKey].year = yearVal;
+    }
+
+    // Jika layer sedang aktif di peta, muat ulang tile tahun baru secara otomatis
+    const chk = card ? card.querySelector('input[type="checkbox"]') : null;
+    if (chk && chk.checked && spatialMap) {
+        if (parameterLayers[layerKey] && spatialMap.hasLayer(parameterLayers[layerKey])) {
+            spatialMap.removeLayer(parameterLayers[layerKey]);
+        }
+        const opacity = layerStates[layerKey] ? layerStates[layerKey].opacity : 0.80;
+        parameterLayers[layerKey] = buildRasterTileLayer(layerKey, yearVal, opacity);
+        parameterLayers[layerKey].addTo(spatialMap);
+    }
+
+    showToast(`Tahun ${layerKey.replace(/_/g, ' ').toUpperCase()} diubah ke ${yearVal}`);
+}
+
+// Notifikasi Toast
 function showToast(msg) {
     const t = document.getElementById('toast');
+    if (!t) return;
     t.innerText = msg;
     t.style.display = 'block';
     clearTimeout(window.toastTimer);
-    window.toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3000);
+    window.toastTimer = setTimeout(() => {
+        t.style.display = 'none';
+    }, 3000);
 }
 
+// Pencarian Lokasi (Autocomplete Nominatim OSM Wilayah Kalbar)
 function handleSearchInput(val) {
     const query = val.trim();
     const resultsBox = document.getElementById('locationSearchResults');
+
     clearTimeout(searchDebounceTimer);
 
     if (query === '') {
@@ -442,8 +496,11 @@ function handleSearchInput(val) {
 }
 
 async function searchMapLocation() {
-    const query = document.getElementById('locationSearchInput').value.trim();
+    const inputEl = document.getElementById('locationSearchInput');
     const resultsBox = document.getElementById('locationSearchResults');
+    if (!inputEl || !resultsBox) return;
+
+    const query = inputEl.value.trim();
     if (!query) return;
 
     resultsBox.innerHTML = '<div class="search-result-item">Mencari lokasi...</div>';
@@ -477,21 +534,23 @@ function selectSearchLocation(lat, lon, label) {
     if (searchInput) searchInput.value = '';
 
     const coords = [parseFloat(lat), parseFloat(lon)];
-    spatialMap.flyTo(coords, 12, { duration: 1.2 });
+    if (spatialMap) {
+        spatialMap.flyTo(coords, 12, { duration: 1.2 });
 
-    if (searchMarker) {
-        spatialMap.removeLayer(searchMarker);
+        if (searchMarker) {
+            spatialMap.removeLayer(searchMarker);
+        }
+
+        searchMarker = L.marker(coords).addTo(spatialMap)
+            .bindPopup(`<strong>Lokasi Ditemukan:</strong><br>${label}`)
+            .openPopup()
+            .on('popupclose', () => {
+                if (searchMarker) {
+                    spatialMap.removeLayer(searchMarker);
+                    searchMarker = null;
+                }
+            });
     }
-
-    searchMarker = L.marker(coords).addTo(spatialMap)
-        .bindPopup(`<strong>Lokasi Ditemukan:</strong><br>${label}`)
-        .openPopup()
-        .on('popupclose', () => {
-            if (searchMarker) {
-                spatialMap.removeLayer(searchMarker);
-                searchMarker = null;
-            }
-        });
 }
 
 document.addEventListener('click', (e) => {
@@ -502,22 +561,8 @@ document.addEventListener('click', (e) => {
     }
 });
 
-function openHazardModal() {
-    const modal = document.getElementById('hazardModalOverlay');
-    if (modal) modal.classList.add('open');
-}
-
-function closeHazardModal() {
-    const modal = document.getElementById('hazardModalOverlay');
-    if (modal) modal.classList.remove('open');
-}
-
-document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-        closeHazardModal();
-    }
-});
-
+// test
+// Historical Fire Hotspots (2015–2025)
 const historicalHotspotState = {
   year: 2025,
   opacity: 0.85,
@@ -555,46 +600,59 @@ async function renderHistoricalHotspots(year) {
   historicalHotspotState.layerGroup.clearLayers();
 
   if (!checkbox || !checkbox.checked) {
-    if (map.hasLayer(historicalHotspotState.layerGroup)) {
-      map.removeLayer(historicalHotspotState.layerGroup);
+    if (spatialMap && spatialMap.hasLayer(historicalHotspotState.layerGroup)) {
+      spatialMap.removeLayer(historicalHotspotState.layerGroup);
     }
     return;
   }
 
-  const url = `${API_BASE}/api/firms/hotspots?year=${encodeURIComponent(year)}`;
+  const url = `${API_BASE_URL}/api/firms/hotspots?year=${encodeURIComponent(year)}`;
   const res = await fetch(url);
   if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`Historical hotspot error (${res.status}): ${text}`);
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || `Gagal memuat Hotspot Historis ${year} (HTTP ${res.status})`);
   }
 
   const geojson = await res.json();
-  const geoLayer = L.geoJSON(geojson, {
-    pointToLayer: (feature, latlng) =>
-      L.circleMarker(latlng, historicalHotspotMarkerStyle(feature, historicalHotspotState.opacity)),
-    onEachFeature: (feature, layer) => {
-      const p = feature.properties || {};
-      layer.bindPopup(
-        `<strong>Hotspot Historis (${year})</strong><br>` +
-        `Tanggal: ${p.acq_date || "-"} ${p.acq_time || ""}<br>` +
-        `Satelit: ${p.satellite || "-"} (${p.instrument || "-"})<br>` +
-        `Confidence: ${p.confidence || "-"}<br>` +
-        `FRP: ${p.frp || "-"}`
-      );
-    },
-  });
+  const features = Array.isArray(geojson.features) ? geojson.features : [];
 
-  historicalHotspotState.layerGroup.addLayer(geoLayer);
-  if (!map.hasLayer(historicalHotspotState.layerGroup)) {
-    historicalHotspotState.layerGroup.addTo(map);
+  const geoLayer = L.geoJSON(
+    { type: "FeatureCollection", features },
+    {
+      pointToLayer: (feature, latlng) =>
+        L.circleMarker(latlng, historicalHotspotMarkerStyle(feature, historicalHotspotState.opacity)),
+      onEachFeature: (feature, layer) => {
+        const p = feature.properties || {};
+        layer.bindPopup(
+          `<strong>Hotspot Historis (${year})</strong><br>` +
+          `Tanggal: ${p.acq_date || "-"} ${p.acq_time || ""}<br>` +
+          `Satelit: ${p.satellite || "-"} (${p.instrument || "-"})<br>` +
+          `Confidence: ${p.confidence || "-"}<br>` +
+          `FRP: ${p.frp || "-"} MW`
+        );
+      },
+    }
+  );
+
+historicalHotspotState.layerGroup.addLayer(geoLayer);
+  if (spatialMap && !spatialMap.hasLayer(historicalHotspotState.layerGroup)) {
+    historicalHotspotState.layerGroup.addTo(spatialMap);
   }
+  if (typeof geoLayer.bringToFront === "function") {
+    geoLayer.bringToFront();
+  }
+  showToast(`Hotspot Historis ${year} aktif (${features.length} titik).`);
 }
 
 function toggleHistoricalHotspotLayer(checkboxEl) {
   const card = checkboxEl.closest('.param-item-card[data-layer="hotspot_historical"]');
   const year = Number(card?.dataset.year || historicalHotspotState.year || 2025);
   historicalHotspotState.year = year;
-  renderHistoricalHotspots(year).catch((err) => console.error(err));
+  renderHistoricalHotspots(year).catch((err) => {
+    console.error(err);
+    checkboxEl.checked = false;
+    showToast(err.message);
+  });
 }
 
 function selectHistoricalHotspotYear(btnEl, year) {
@@ -611,13 +669,15 @@ function selectHistoricalHotspotYear(btnEl, year) {
     checkbox.checked = true;
   }
 
-  renderHistoricalHotspots(historicalHotspotState.year).catch((err) => console.error(err));
+  renderHistoricalHotspots(historicalHotspotState.year).catch((err) => {
+    console.error(err);
+    showToast(err.message);
+  });
 }
 
 function handleHistoricalHotspotOpacity(sliderEl) {
   const pct = Number(sliderEl.value || 85);
-  const tooltip = sliderEl.closest(".slider-track-wrap")?.querySelector(".slider-tooltip");
-  if (tooltip) tooltip.textContent = String(pct);
+  updateTooltipPosition(sliderEl);
 
   const card = sliderEl.closest('.param-item-card[data-layer="hotspot_historical"]');
   if (card) card.dataset.opacity = String(pct);

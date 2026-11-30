@@ -11,11 +11,7 @@ import numpy as np
 import rasterio
 
 from fastapi import HTTPException, Query
-from pathlib import Path
 import json
-
-import os
-from pathlib import Path
 
 # Prevent PostgreSQL/PostGIS PROJ database conflict on Windows
 for env_var in ("PROJ_LIB", "PROJ_DATA"):
@@ -225,67 +221,8 @@ def health_check() -> Dict[str, Any]:
     }
 
 
-@app.get("/api/layers/{layer_key}/metadata")
-def layer_metadata(layer_key: str, year: Optional[str] = None) -> Dict[str, Any]:
-    if layer_key not in SUPPORTED_LAYERS:
-        raise HTTPException(status_code=404, detail=f"Unknown layer '{layer_key}'.")
-
-    tif_path = _resolve_raster_path(layer_key, year)
-    if not tif_path:
-        raise HTTPException(
-            status_code=404,
-            detail=f"No GeoTIFF found for layer '{layer_key}' (year={year}).",
-        )
-
-    with rasterio.open(tif_path) as src:
-        wgs84_bounds = (
-            transform_bounds(src.crs, "EPSG:4326", *src.bounds, densify_pts=21)
-            if src.crs
-            else list(src.bounds)
-        )
-        return {
-            "layer": layer_key,
-            "file": tif_path.name,
-            "crs": str(src.crs),
-            "width": src.width,
-            "height": src.height,
-            "count": src.count,
-            "bounds_4326": {
-                "west": wgs84_bounds[0],
-                "south": wgs84_bounds[1],
-                "east": wgs84_bounds[2],
-                "north": wgs84_bounds[3],
-            },
-            "tile_url_template": (
-                f"/api/tiles/{layer_key}/{{z}}/{{x}}/{{y}}.png"
-                + (f"?year={year}" if year else "")
-            ),
-        }
-
-
-@app.get("/api/tiles/{layer_key}/{z}/{x}/{y}.png")
-def get_raster_tile(
-    layer_key: str,
-    z: int,
-    x: int,
-    y: int,
-    year: Optional[str] = Query(default=None),
-) -> Response:
-    if layer_key not in SUPPORTED_LAYERS:
-        raise HTTPException(status_code=404, detail=f"Unknown layer '{layer_key}'.")
-    if z < 0 or z > 22:
-        raise HTTPException(status_code=400, detail="Zoom level out of range.")
-
-    tif_path = _resolve_raster_path(layer_key, year)
-    if not tif_path:
-        raise HTTPException(
-            status_code=404,
-            detail=f"Raster file not found for layer '{layer_key}' (year={year}).",
-        )
-
-    png_bytes = _render_tile_png(tif_path, layer_key, z, x, y)
-    return Response(content=png_bytes, media_type="image/png")
-
+HOTSPOT_DIR = Path(__file__).resolve().parent / "data" / "hotspots"
+_historical_hotspot_cache: Dict[int, Dict[str, Any]] = {}
 
 @app.get("/api/firms/hotspots")
 async def get_firms_hotspots(
@@ -294,8 +231,32 @@ async def get_firms_hotspots(
     day_range: int = Query(default=2, ge=1, le=10),
     date: Optional[str] = Query(default=None, description="Optional YYYY-MM-DD"),
     min_frp: Optional[float] = Query(default=None, ge=0.0),
+    year: Optional[int] = Query(default=None, ge=2015, le=2025),
 ) -> Dict[str, Any]:
-    """Fetch active fire points from NASA FIRMS Area API and return GeoJSON."""
+    """Return cached historical hotspots for a given year, or live FIRMS hotspots."""
+    if year is not None:
+        cached_path = HOTSPOT_DIR / f"hotspot_{year}.geojson"
+        if not cached_path.exists():
+            raise HTTPException(
+                status_code=404,
+                detail=f"Hotspot file for year {year} not found at {cached_path}",
+            )
+
+        if year not in _historical_hotspot_cache:
+            _historical_hotspot_cache[year] = json.loads(
+                cached_path.read_text(encoding="utf-8")
+            )
+
+        geojson_data = _historical_hotspot_cache[year]
+        features = geojson_data.get("features", [])
+        if min_frp is not None:
+            features = [
+                f
+                for f in features
+                if float(f.get("properties", {}).get("frp") or 0.0) >= min_frp
+            ]
+        return {**geojson_data, "features": features}
+
     if not FIRMS_MAP_KEY:
         raise HTTPException(
             status_code=503,
@@ -377,18 +338,23 @@ async def get_firms_hotspots(
 
     return geojson_data
 
-HOTSPOT_DIR = Path(__file__).resolve().parent / "data" / "hotspots"
+@app.get("/api/tiles/{layer_key}/{z}/{x}/{y}.png")
+def get_raster_tile(
+    layer_key: str,
+    z: int,
+    x: int,
+    y: int,
+    year: Optional[str] = Query(default=None),
+) -> Response:
+    if layer_key not in SUPPORTED_LAYERS:
+        raise HTTPException(status_code=404, detail=f"Unsupported layer: {layer_key}")
 
-@app.get("/api/firms/hotspots")
-def get_firms_hotspots(
-    day_range: int = Query(default=5, ge=1, le=5),
-    year: int | None = Query(default=None, ge=2015, le=2025),
-):
-    if year is not None:
-        cached_file = HOTSPOT_DIR / f"hotspot_{year}.geojson"
-        if not cached_file.exists():
-            raise HTTPException(
-                status_code=404,
-                detail=f"Historical hotspot data for {year} not found ({cached_file.name}).",
-            )
-        return json.loads(cached_file.read_text(encoding="utf-8"))
+    tif_path = _resolve_raster_path(layer_key, year=year)
+    if tif_path is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"No raster file found for layer '{layer_key}' in {RASTER_ROOT}",
+        )
+
+    png_bytes = _render_tile_png(tif_path, layer_key, z, x, y)
+    return Response(content=png_bytes, media_type="image/png")
