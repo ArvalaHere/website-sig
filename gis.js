@@ -111,6 +111,30 @@ function updateTooltipPosition(slider) {
 }
 
 // Pemuat Batas Administrasi dari GeoJSON Lokal (assets/batas_provinsi.geojson & assets/batas_kabkota.geojson)
+function resolveRegionKeyFromProps(props = {}) {
+    const raw = String(
+        props.WADMKK || props.NAMOBJ || props.nama || props.name || ''
+    )
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '');
+
+    if (raw.includes('bengkayang')) return 'bengkayang';
+    if (raw.includes('kapuashulu')) return 'kapuashulu';
+    if (raw.includes('kayongutara')) return 'kayongutara';
+    if (raw.includes('ketapang')) return 'ketapang';
+    if (raw.includes('kuburaya')) return 'kuburaya';
+    if (raw.includes('landak')) return 'landak';
+    if (raw.includes('melawi')) return 'melawi';
+    if (raw.includes('mempawah')) return 'mempawah';
+    if (raw.includes('sambas')) return 'sambas';
+    if (raw.includes('sanggau')) return 'sanggau';
+    if (raw.includes('sekadau')) return 'sekadau';
+    if (raw.includes('sintang')) return 'sintang';
+    if (raw.includes('pontianak')) return 'pontianak';
+    if (raw.includes('singkawang')) return 'singkawang';
+    return null;
+}
+
 async function fetchAdminBoundaryLayer(layerKey, opacity) {
     const fileUrl = layerKey === 'batas_provinsi'
         ? 'data/vectors/batas_provinsi.geojson'
@@ -129,12 +153,19 @@ async function fetchAdminBoundaryLayer(layerKey, opacity) {
             weight: isProv ? 2.5 : 1.3,
             dashArray: isProv ? null : '4, 4',
             opacity: opacity,
-            fillOpacity: 0
+            fill: !isProv,
+            fillColor: '#ffffff',
+            fillOpacity: isProv ? 0 : Math.min(0.03, opacity * 0.03)
         }),
         onEachFeature: (feature, layer) => {
             const p = feature.properties || {};
             const nama = p.WADMKK || p.NAMOBJ || p.nama || p.name || (isProv ? 'Provinsi Kalimantan Barat' : 'Kabupaten/Kota');
             layer.bindTooltip(nama, { sticky: true });
+
+            if (!isProv && typeof buildRegionPopupHTML === 'function') {
+                const regionKey = resolveRegionKeyFromProps(p);
+                layer.bindPopup(buildRegionPopupHTML(regionKey, nama), { maxWidth: 300 });
+            }
         }
     });
 }
@@ -423,9 +454,11 @@ function handleParamOpacity(rangeEl, layerKey) {
         // Layer Vektor GeoJSON (Batas Administrasi / CircleMarker)
         layer.setStyle({
             opacity: opacity,
-            fillOpacity: (layerKey === 'batas_provinsi' || layerKey === 'batas_kabkota')
+            fillOpacity: layerKey === 'batas_provinsi'
                 ? 0
-                : Math.min(0.92, opacity)
+                : layerKey === 'batas_kabkota'
+                    ? Math.min(0.03, opacity * 0.03)
+                    : Math.min(0.92, opacity)
         });
     } else if (layer.setOpacity) {
         // Layer Raster Tile
