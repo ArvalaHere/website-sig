@@ -717,3 +717,75 @@ function handleHistoricalHotspotOpacity(sliderEl) {
 
   applyHistoricalHotspotOpacity(pct / 100);
 }
+
+function formatHa(val) {
+    const num = Number(val) || 0;
+    return `${num.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ha`;
+}
+
+function getSelectedHazardYear() {
+    const card = document.querySelector('.param-item-card[data-layer="bahaya_karhutla"]');
+    return card?.getAttribute('data-year') || layerStates?.bahaya_karhutla?.year || '2025';
+}
+
+function renderPermukimanHazardStats(payload) {
+    const year = payload?.year || getSelectedHazardYear();
+    const classes = Array.isArray(payload?.classes) ? payload.classes : [];
+
+    const byScore = {};
+    classes.forEach((c) => {
+        byScore[Number(c.score)] = c;
+    });
+
+    const c1 = byScore[1] || { area_ha: 0, pct_of_permukiman: 0 };
+    const c2 = byScore[2] || { area_ha: 0, pct_of_permukiman: 0 };
+    const c3 = byScore[3] || { area_ha: 0, pct_of_permukiman: 0 };
+    const c4 = byScore[4] || { area_ha: 0, pct_of_permukiman: 0 };
+
+    const highTotal = (Number(c3.area_ha) || 0) + (Number(c4.area_ha) || 0);
+    const allTotal =
+        (Number(c1.area_ha) || 0) +
+        (Number(c2.area_ha) || 0) +
+        (Number(c3.area_ha) || 0) +
+        (Number(c4.area_ha) || 0);
+
+    const subEl = document.getElementById('permukimanHazardSubtitle');
+    const highEl = document.getElementById('permukimanHighDangerTotal');
+    const allEl = document.getElementById('permukimanAllDangerTotal');
+
+    if (subEl) subEl.textContent = `Tahun ${year} • Luas area terpapar (ha)`;
+    if (highEl) highEl.textContent = formatHa(highTotal);
+    if (allEl) allEl.textContent = formatHa(allTotal);
+
+    [
+        ['permClass1Val', c1],
+        ['permClass2Val', c2],
+        ['permClass3Val', c3],
+        ['permClass4Val', c4],
+    ].forEach(([id, item]) => {
+        const el = document.getElementById(id);
+        if (el) {
+            const pct = (Number(item.pct_of_permukiman) || 0).toFixed(1).replace('.', ',');
+            el.textContent = `${formatHa(item.area_ha)} (${pct}%)`;
+        }
+    });
+}
+
+async function loadPermukimanHazardStats(year = getSelectedHazardYear()) {
+    const subEl = document.getElementById('permukimanHazardSubtitle');
+    if (subEl) subEl.textContent = `Tahun ${year} • Memuat statistik...`;
+
+    try {
+        const url = `${API_BASE_URL}/api/stats/permukiman-hazard?year=${encodeURIComponent(year)}`;
+        const res = await fetch(url);
+        if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        renderPermukimanHazardStats(data);
+    } catch (err) {
+        if (subEl) {
+            subEl.textContent = `Tahun ${year} • Endpoint /api/stats/permukiman-hazard belum aktif`;
+        }
+    }
+}

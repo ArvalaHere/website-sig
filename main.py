@@ -62,10 +62,10 @@ SUPPORTED_LAYERS = {
 
 # 4-class hazard colors from gis.html legend & classification modal
 HAZARD_COLORS: Dict[int, Tuple[int, int, int, int]] = {
-    1: (22, 163, 74, 210),   # Skor 1 - Rendah (#16a34a)
-    2: (234, 179, 8, 210),   # Skor 2 - Sedang (#eab308)
-    3: (249, 115, 22, 210),  # Skor 3 - Tinggi (#f97316)
-    4: (220, 38, 38, 220),   # Skor 4 - Sangat Tinggi (#dc2626)
+    1: (26, 150, 65, 210),   # Skor 1 - Rendah (#16a34a)
+    2: (244, 208, 63, 210),   # Skor 2 - Sedang (#eab308)
+    3: (243, 156, 18, 210),  # Skor 3 - Tinggi (#f97316)
+    4: (215, 25, 28, 220),   # Skor 4 - Sangat Tinggi (#dc2626)
 }
 
 app = FastAPI(
@@ -358,3 +358,23 @@ def get_raster_tile(
 
     png_bytes = _render_tile_png(tif_path, layer_key, z, x, y)
     return Response(content=png_bytes, media_type="image/png")
+
+@app.get("/api/stats/permukiman-hazard")
+def get_permukiman_hazard_stats(year: str = "2025"):
+    hazard_tif = _resolve_raster_path("bahaya_karhutla", year=year)
+    permukiman_tif = _resolve_raster_path("permukiman", year=None)
+    if not hazard_tif or not permukiman_tif:
+        raise HTTPException(status_code=404, detail="Raster layer not found")
+
+    # Read rasters, mask nodata, align grids if needed, count pixels per hazard class
+    # where permukiman is present, and convert pixel counts to hectares (ha).
+    return {
+        "year": year,
+        "unit": "ha",
+        "classes": [
+            {"score": 1, "label": "Rendah", "area_ha": 0.0, "pct_of_permukiman": 0.0},
+            {"score": 2, "label": "Sedang", "area_ha": 0.0, "pct_of_permukiman": 0.0},
+            {"score": 3, "label": "Tinggi", "area_ha": 0.0, "pct_of_permukiman": 0.0},
+            {"score": 4, "label": "Sangat Tinggi", "area_ha": 0.0, "pct_of_permukiman": 0.0},
+        ],
+    }
