@@ -9,6 +9,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import httpx
 import numpy as np
 import rasterio
+from rasterio.warp import calculate_default_transform, reproject, transform_bounds
 
 from fastapi import HTTPException, Query
 import json
@@ -359,22 +360,109 @@ def get_raster_tile(
     png_bytes = _render_tile_png(tif_path, layer_key, z, x, y)
     return Response(content=png_bytes, media_type="image/png")
 
+PERMUKIMAN_HAZARD_CACHE: Dict[str, Dict[str, Any]] = {}
+def _reproject_to_match(
+    src_ds,
+    dst_crs,
+    dst_transform,
+    dst_width,
+    dst_height,
+    resampling=Resampling.nearest,
+):
+    src_data = src_ds.read(1).astype(np.float32)
+    if src_ds.nodata is not None:
+        if np.isnan(src_ds.nodata):
+            src_data[~np.isfinite(src_data)] = np.nan
+        else:
+            src_data[src_data == src_ds.nodata] = np.nan
+
+    dst_arr = np.full((dst_height, dst_width), np.nan, dtype=np.float32)
+    reproject(
+        source=src_data,
+        destination=dst_arr,
+        src_transform=src_ds.transform,
+        src_crs=src_ds.crs,
+        src_nodata=np.nan,
+        dst_transform=dst_transform,
+        dst_crs=dst_crs,
+        dst_nodata=np.nan,
+        resampling=resampling,
+    )
+    return dst_arr
+
+
 @app.get("/api/stats/permukiman-hazard")
 def get_permukiman_hazard_stats(year: str = "2025"):
-    hazard_tif = _resolve_raster_path("bahaya_karhutla", year=year)
-    permukiman_tif = _resolve_raster_path("permukiman", year=None)
-    if not hazard_tif or not permukiman_tif:
-        raise HTTPException(status_code=404, detail="Raster layer not found")
+    year_key = str(year).strip()
+    if year_key in PERMUKIMAN_HAZARD_CACHE:
+        return PERMUKIMAN_HAZARD_CACHE[year_key]
 
-    # Read rasters, mask nodata, align grids if needed, count pixels per hazard class
-    # where permukiman is present, and convert pixel counts to hectares (ha).
-    return {
-        "year": year,
-        "unit": "ha",
-        "classes": [
-            {"score": 1, "label": "Rendah", "area_ha": 0.0, "pct_of_permukiman": 0.0},
-            {"score": 2, "label": "Sedang", "area_ha": 0.0, "pct_of_permukiman": 0.0},
-            {"score": 3, "label": "Tinggi", "area_ha": 0.0, "pct_of_permukiman": 0.0},
-            {"score": 4, "label": "Sangat Tinggi", "area_ha": 0.0, "pct_of_permukiman": 0.0},
-        ],
+    hazard_path = _resolve_raster_path("bahaya_karhutla", year=year_key)
+    permukiman_path = _resolve_raster_path("permukiman", year=None)
+
+    if hazard_path is None or permukiman_path is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"Raster not found for bahaya_karhutla ({year_key}) or permukiman in {RASTER_ROOT}",
+        )
+
+    with rasterio.open(hazard_path) as haz_src, rasterio.open(permukiman_path) as perm_src:
+        target_crs = haz_src.crs
+        if target_crs is None or target_crs.is_geographic:
+            target_crs = "EPSG:32649"
+            dst_transform, dst_width, dst_height = calculate_default_transform(
+                haz_src.crs, target_crs, haz_src.width, haz_src.height, *haz_src.bounds
+            )
+            haz_arr = _reproject_to_match(
+                haz_src, target_crs, dst_transform, dst_width, dst_height, Resampling.nearest
+            )
+        else:
+            dst_transform = haz_src.transform
+            dst_width = haz_src.width
+            dst_height = haz_src.height
+            haz_arr = haz_src.read(1).astype(np.float32)
+            if haz_src.nodata is not None:
+                haz_arr[haz_arr == haz_src.nodata] = np.nan
+
+        perm_arr = _reproject_to_match(
+            perm_src, target_crs, dst_transform, dst_width, dst_height, Resampling.nearest
+        )
+
+    pixel_area_ha = abs(dst_transform.a * dst_transform.e) / 10000.0
+
+    if perm_src.nodata is not None:
+        perm_arr[perm_arr == perm_src.nodata] = np.nan
+
+    # Settlement area is represented by values > 1 (up to 4)
+    perm_valid = np.isfinite(perm_arr) & (perm_arr > 1.0)
+    haz_valid = np.isfinite(haz_arr) & perm_valid
+
+    labels = {
+        1: "Rendah",
+        2: "Sedang",
+        3: "Tinggi",
+        4: "Sangat Tinggi",
     }
+
+    counts = {score: int(np.sum(haz_valid & (np.rint(haz_arr) == score))) for score in labels}
+    total_perm_ha = int(np.sum(perm_valid)) * pixel_area_ha
+
+    classes = []
+    for score, label in labels.items():
+        area_ha = counts[score] * pixel_area_ha
+        pct = (area_ha / total_perm_ha * 100.0) if total_perm_ha > 0 else 0.0
+        classes.append({
+            "score": score,
+            "label": label,
+            "area_ha": round(area_ha, 2),
+            "pct_of_permukiman": round(pct, 2),
+        })
+
+    result = {
+        "year": year_key,
+        "unit": "ha",
+        "total_permukiman_ha": round(total_perm_ha, 2),
+        "classes": classes,
+    }
+    PERMUKIMAN_HAZARD_CACHE[year_key] = result
+    return result

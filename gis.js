@@ -314,6 +314,10 @@ window.addEventListener('DOMContentLoaded', () => {
         if (chk && chk.checked && (key === 'batas_provinsi' || key === 'batas_kabkota')) {
             toggleParameterLayer(key, chk, true);
         }
+
+    if (typeof loadPermukimanHazardStats === 'function') {
+    loadPermukimanHazardStats();
+        }
     });
 });
 
@@ -491,6 +495,10 @@ async function selectParamYear(btnEl, layerKey, yearVal) {
     }
 
     showToast(`Tahun ${layerKey.replace(/_/g, ' ').toUpperCase()} diubah ke ${yearVal}`);
+    
+    if (layerKey === 'bahaya_karhutla' && typeof loadPermukimanHazardStats === 'function') {
+    loadPermukimanHazardStats(yearVal);
+    }
 }
 
 // Notifikasi Toast
