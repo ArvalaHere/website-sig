@@ -253,6 +253,11 @@ function buildDummyHotspotLayer(opacity) {
 
 // Inisialisasi Utama Saat Halaman Selesai Dimuat
 window.addEventListener('DOMContentLoaded', () => {
+
+    if (typeof loadPermukimanHazardStats === 'function') {
+        loadPermukimanHazardStats();
+    }
+
     // 1. Tema Light / Dark Mode
     const savedTheme = localStorage.getItem('theme') || 'light';
     document.documentElement.setAttribute('data-theme', savedTheme);
@@ -365,6 +370,10 @@ function toggleParamGroup(groupId, btnElement) {
 
 // Toggle On / Off Layer (Batas Administrasi, Parameter Raster, Bahaya, FIRMS, Dummy)
 async function toggleParameterLayer(layerKey, checkboxEl, silent = false) {
+    if (layerKey === 'bahaya_karhutla' && typeof loadPermukimanHazardStats === 'function') {
+        loadPermukimanHazardStats(state.year);
+    }
+
     const isChecked = typeof checkboxEl === 'boolean' ? checkboxEl : Boolean(checkboxEl && checkboxEl.checked);
     const state = layerStates[layerKey] || { year: '2025', opacity: 0.80 };
 
@@ -472,6 +481,11 @@ function handleParamOpacity(rangeEl, layerKey) {
 
 // Pilih Tahun (2015–2025) pada Parameter Multi-Temporal
 async function selectParamYear(btnEl, layerKey, yearVal) {
+
+    if (layerKey === 'bahaya_karhutla' && typeof loadPermukimanHazardStats === 'function') {
+        loadPermukimanHazardStats(yearVal);
+    }
+
     const card = btnEl.closest('.param-item-card');
     if (card) {
         card.querySelectorAll('.year-chip').forEach(chip => chip.classList.remove('active'));
@@ -731,12 +745,27 @@ function formatHa(val) {
     return `${num.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ha`;
 }
 
-function getSelectedHazardYear() {
+function getHazardLayerState() {
     const card = document.querySelector('.param-item-card[data-layer="bahaya_karhutla"]');
-    return card?.getAttribute('data-year') || layerStates?.bahaya_karhutla?.year || '2025';
+    const chk = card ? card.querySelector('input[type="checkbox"]') : null;
+    const isActive = Boolean(
+        (chk && chk.checked) ||
+        (parameterLayers?.bahaya_karhutla && spatialMap && spatialMap.hasLayer(parameterLayers.bahaya_karhutla))
+    );
+    const year =
+        card?.getAttribute('data-year') ||
+        layerStates?.bahaya_karhutla?.year ||
+        '2025';
+
+    return { year: String(year), isActive };
+}
+
+function getSelectedHazardYear() {
+    return getHazardLayerState().year;
 }
 
 function renderPermukimanHazardStats(payload) {
+
     const year = payload?.year || getSelectedHazardYear();
     const classes = Array.isArray(payload?.classes) ? payload.classes : [];
 
@@ -777,6 +806,10 @@ function renderPermukimanHazardStats(payload) {
             el.textContent = `${formatHa(item.area_ha)} (${pct}%)`;
         }
     });
+
+    const { isActive } = getHazardLayerState();
+    const statusLabel = isActive ? 'Layer aktif' : 'Layer nonaktif';
+    if (subEl) subEl.textContent = `Tahun ${year} (${statusLabel}) • Luas area terpapar (ha)`;
 }
 
 async function loadPermukimanHazardStats(year = getSelectedHazardYear()) {
