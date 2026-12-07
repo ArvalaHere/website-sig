@@ -14,6 +14,12 @@ from rasterio.warp import calculate_default_transform, reproject, transform_boun
 from fastapi import HTTPException, Query
 import json
 
+if os.name != "nt":
+    default_proj = Path("/usr/share/proj")
+    if default_proj.exists():
+        os.environ.setdefault("PROJ_DATA", str(default_proj))
+        os.environ.setdefault("PROJ_LIB", str(default_proj))
+
 # Prevent PostgreSQL/PostGIS PROJ database conflict on Windows
 for env_var in ("PROJ_LIB", "PROJ_DATA"):
     os.environ.pop(env_var, None)
