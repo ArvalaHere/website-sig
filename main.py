@@ -91,11 +91,12 @@ app.add_middleware(
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-@app.get("/")
-def root():
-    return FileResponse("index.html")
-
 BASE_DIR = Path(__file__).resolve().parent
+
+@app.get("/")
+@app.get("/index.html")
+def serve_index():
+    return FileResponse(BASE_DIR / "index.html")
 
 @app.get("/gis.html")
 def serve_gis():
@@ -106,6 +107,8 @@ if (BASE_DIR / "assets").exists():
 
 if (BASE_DIR / "data").exists():
     app.mount("/data", StaticFiles(directory=BASE_DIR / "data"), name="data")
+
+app.mount("/", StaticFiles(directory=BASE_DIR, html=True), name="static")
 
 # Simple in-memory caches
 _firms_cache: Dict[str, Tuple[float, Dict[str, Any]]] = {}
