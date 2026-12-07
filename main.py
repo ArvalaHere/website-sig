@@ -470,5 +470,5 @@ if (BASE_DIR / "assets").exists():
 if (BASE_DIR / "data").exists():
     app.mount("/data", StaticFiles(directory=BASE_DIR / "data"), name="data")
 
-if (BASE_DIR / "static").exists():
-    app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
+# Catch-all static mount at the very end for root files like gis.js or CSS
+app.mount("/", StaticFiles(directory=BASE_DIR, html=True), name="static")
