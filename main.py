@@ -88,6 +88,12 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+from fastapi.responses import FileResponse
+
+@app.get("/")
+def root():
+    return FileResponse("index.html")
+
 # Simple in-memory caches
 _firms_cache: Dict[str, Tuple[float, Dict[str, Any]]] = {}
 _dataset_cache: Dict[str, Any] = {}
