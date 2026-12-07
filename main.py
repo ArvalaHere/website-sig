@@ -1,53 +1,56 @@
 import csv
 import io
-import math
+import json
 import os
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
+from dotenv import load_dotenv
+from fastapi import FastAPI, HTTPException, Query, Response
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 import httpx
 import numpy as np
+from PIL import Image
 import rasterio
-from rasterio.warp import calculate_default_transform, reproject, transform_bounds
+from rasterio.enums import Resampling
+from rasterio.transform import from_bounds
+from rasterio.warp import reproject, transform_bounds
 
-from fastapi import HTTPException, Query
-import json
+BASE_DIR = Path(__file__).resolve().parent
 
+# Configure PROJ paths cleanly for Linux containers and Windows environments
 if os.name != "nt":
     default_proj = Path("/usr/share/proj")
     if default_proj.exists():
         os.environ.setdefault("PROJ_DATA", str(default_proj))
         os.environ.setdefault("PROJ_LIB", str(default_proj))
-
-# Prevent PostgreSQL/PostGIS PROJ database conflict on Windows
-for env_var in ("PROJ_LIB", "PROJ_DATA"):
-    os.environ.pop(env_var, None)
+else:
+    for env_var in ("PROJ_LIB", "PROJ_DATA"):
+        os.environ.pop(env_var, None)
 
 try:
     import rasterio._env
+
     rasterio_data_dir = Path(rasterio._env.__file__).resolve().parent / "proj_data"
     if rasterio_data_dir.exists():
-        os.environ["PROJ_DATA"] = str(rasterio_data_dir)
-        os.environ["PROJ_LIB"] = str(rasterio_data_dir)
+        os.environ.setdefault("PROJ_DATA", str(rasterio_data_dir))
+        os.environ.setdefault("PROJ_LIB", str(rasterio_data_dir))
 except Exception:
     pass
-
-from rasterio.enums import Resampling
-from rasterio.transform import from_bounds
-from rasterio.warp import transform_bounds, reproject
-from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, Query, Response
-from fastapi.middleware.cors import CORSMiddleware
-from PIL import Image
 
 load_dotenv()
 
 FIRMS_MAP_KEY = os.getenv("FIRMS_MAP_KEY", "").strip()
-RASTER_ROOT = Path(os.getenv("RASTER_ROOT", "./data/rasters")).resolve()
+RASTER_ROOT = Path(os.getenv("RASTER_ROOT", str(BASE_DIR / "data" / "rasters"))).resolve()
 KALBAR_BBOX = os.getenv("KALBAR_BBOX", "108.5,-3.2,114.3,2.2")
 FIRMS_DEFAULT_SOURCE = os.getenv("FIRMS_DEFAULT_SOURCE", "VIIRS_SNPP_NRT")
 FIRMS_CACHE_TTL = int(os.getenv("FIRMS_CACHE_TTL_SECONDS", "900"))
+
+HOTSPOT_DIR = BASE_DIR / "data" / "hotspots"
+PERMUKIMAN_TERDAMPAK_DIR = BASE_DIR / "data" / "permukiman_terdampak"
 
 # Matches all layer keys defined in gis.html
 SUPPORTED_LAYERS = {
@@ -70,9 +73,16 @@ SUPPORTED_LAYERS = {
 # 4-class hazard colors from gis.html legend & classification modal
 HAZARD_COLORS: Dict[int, Tuple[int, int, int, int]] = {
     1: (26, 150, 65, 210),   # Skor 1 - Rendah (#16a34a)
-    2: (244, 208, 63, 210),   # Skor 2 - Sedang (#eab308)
+    2: (244, 208, 63, 210),  # Skor 2 - Sedang (#eab308)
     3: (243, 156, 18, 210),  # Skor 3 - Tinggi (#f97316)
     4: (215, 25, 28, 220),   # Skor 4 - Sangat Tinggi (#dc2626)
+}
+
+HAZARD_CLASS_LABELS = {
+    1: "Rendah",
+    2: "Sedang",
+    3: "Tinggi",
+    4: "Sangat Tinggi",
 }
 
 app = FastAPI(
@@ -88,38 +98,17 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-from fastapi.responses import FileResponse
-from fastapi.staticfiles import StaticFiles
-
-BASE_DIR = Path(__file__).resolve().parent
-
-@app.get("/")
-@app.get("/index.html")
-def serve_index():
-    return FileResponse(BASE_DIR / "index.html")
-
-@app.get("/gis.html")
-def serve_gis():
-    return FileResponse(BASE_DIR / "gis.html")
-
-if (BASE_DIR / "assets").exists():
-    app.mount("/assets", StaticFiles(directory=BASE_DIR / "assets"), name="assets")
-
-if (BASE_DIR / "data").exists():
-    app.mount("/data", StaticFiles(directory=BASE_DIR / "data"), name="data")
-
-app.mount("/", StaticFiles(directory=BASE_DIR, html=True), name="static")
-
 # Simple in-memory caches
 _firms_cache: Dict[str, Tuple[float, Dict[str, Any]]] = {}
-_dataset_cache: Dict[str, Any] = {}
+_historical_hotspot_cache: Dict[int, Dict[str, Any]] = {}
+_permukiman_terdampak_cache: Dict[str, Dict[str, Any]] = {}
 
 
 def _tile_bounds_3857(z: int, x: int, y: int) -> Tuple[float, float, float, float]:
     """Return Web Mercator (EPSG:3857) bounds (left, bottom, right, top) for XYZ tile."""
     origin_shift = 20037508.342789244
     initial_resolution = (2 * origin_shift) / 256.0
-    res = initial_resolution / (2 ** z)
+    res = initial_resolution / (2**z)
     left = x * 256.0 * res - origin_shift
     right = (x + 1) * 256.0 * res - origin_shift
     top = origin_shift - y * 256.0 * res
@@ -133,9 +122,7 @@ def _resolve_raster_path(layer_key: str, year: Optional[str] = None) -> Optional
     if not layer_dir.exists() or not layer_dir.is_dir():
         return None
 
-    tif_files = sorted(
-        list(layer_dir.glob("*.tif")) + list(layer_dir.glob("*.tiff"))
-    )
+    tif_files = sorted(list(layer_dir.glob("*.tif")) + list(layer_dir.glob("*.tiff")))
     if not tif_files:
         return None
 
@@ -165,20 +152,17 @@ def _colorize_band(data: np.ndarray, nodata: Optional[float], layer_key: str) ->
         return Image.fromarray(rgba, mode="RGBA")
 
     if layer_key in {"bahaya_karhutla", "safety_map"}:
-        # Support discrete scores 1..4 or continuous index 1.0..4.0
         rounded = np.rint(data).astype(np.int32)
         for score, (r, g, b, a) in HAZARD_COLORS.items():
             mask = valid & (rounded == score)
             rgba[mask] = [r, g, b, a]
     else:
-        # Normalize valid values to 0..1 for a warm thermal/intensity ramp
         vals = data[valid].astype(np.float64)
         vmin, vmax = np.percentile(vals, 2), np.percentile(vals, 98)
         if vmax <= vmin:
             vmax = vmin + 1.0
         norm = np.clip((data - vmin) / (vmax - vmin), 0.0, 1.0)
 
-        # Low -> amber/yellow, Mid -> orange, High -> crimson
         rgba[valid, 0] = np.clip(220 + 35 * norm[valid], 0, 255).astype(np.uint8)
         rgba[valid, 1] = np.clip(220 * (1.0 - 0.75 * norm[valid]), 0, 255).astype(np.uint8)
         rgba[valid, 2] = np.clip(60 * (1.0 - norm[valid]), 0, 255).astype(np.uint8)
@@ -197,7 +181,6 @@ def _render_tile_png(tif_path: Path, layer_key: str, z: int, x: int, y: int) -> 
         if not src.crs:
             raise HTTPException(status_code=500, detail=f"Raster {tif_path.name} missing CRS.")
 
-        # Quick bounds check in EPSG:3857
         r_left, r_bottom, r_right, r_top = transform_bounds(
             src.crs, dst_crs, *src.bounds, densify_pts=21
         )
@@ -224,9 +207,11 @@ def _render_tile_png(tif_path: Path, layer_key: str, z: int, x: int, y: int) -> 
             dst_transform=dst_transform,
             dst_crs=dst_crs,
             dst_nodata=nodata,
-            resampling=Resampling.nearest
-            if layer_key in {"bahaya_karhutla", "safety_map", "sebaran_gambut", "tutupan_lahan"}
-            else Resampling.bilinear,
+            resampling=(
+                Resampling.nearest
+                if layer_key in {"bahaya_karhutla", "safety_map", "sebaran_gambut", "tutupan_lahan"}
+                else Resampling.bilinear
+            ),
         )
 
     img = _colorize_band(dst_arr, nodata, layer_key)
@@ -234,6 +219,57 @@ def _render_tile_png(tif_path: Path, layer_key: str, z: int, x: int, y: int) -> 
     img.save(out, format="PNG", optimize=True)
     return out.getvalue()
 
+
+def _resolve_permukiman_terdampak_path(year_key: str) -> Optional[Path]:
+    candidates = [
+        PERMUKIMAN_TERDAMPAK_DIR / f"permukiman_terdampak_{year_key}.geojson",
+        PERMUKIMAN_TERDAMPAK_DIR / f"permukiman_bahaya_{year_key}.geojson",
+        PERMUKIMAN_TERDAMPAK_DIR / f"luas_{year_key}.geojson",
+    ]
+    for path in candidates:
+        if path.exists():
+            return path
+    return None
+
+
+def _load_areas_ha_from_geojson(geojson_path: Path) -> Dict[int, float]:
+    data = json.loads(geojson_path.read_text(encoding="utf-8"))
+    areas_m2 = {score: 0.0 for score in HAZARD_CLASS_LABELS}
+
+    for feat in data.get("features", []):
+        props = feat.get("properties") or {}
+        raw_val = props.get("value")
+        raw_m2 = props.get("m2")
+        if raw_val is None or raw_m2 is None:
+            continue
+
+        score = int(round(float(raw_val)))
+        if score in areas_m2:
+            areas_m2[score] += float(raw_m2)
+
+    return {score: m2 / 1_000_000.0 for score, m2 in areas_m2.items()}
+
+
+# --- Page Routes ---
+
+@app.get("/")
+@app.get("/index.html")
+def serve_index() -> FileResponse:
+    index_path = BASE_DIR / "index.html"
+    if not index_path.exists():
+        raise HTTPException(status_code=404, detail="index.html not found")
+    return FileResponse(index_path)
+
+
+@app.get("/gis.html")
+def serve_gis() -> FileResponse:
+    gis_path = BASE_DIR / "gis.html"
+    if not gis_path.exists():
+        raise HTTPException(status_code=404, detail="gis.html not found")
+    return FileResponse(gis_path)
+
+
+# --- API Routes ---
 
 @app.get("/api/health")
 def health_check() -> Dict[str, Any]:
@@ -249,9 +285,6 @@ def health_check() -> Dict[str, Any]:
         "layers": available_layers,
     }
 
-
-HOTSPOT_DIR = Path(__file__).resolve().parent / "data" / "hotspots"
-_historical_hotspot_cache: Dict[int, Dict[str, Any]] = {}
 
 @app.get("/api/firms/hotspots")
 async def get_firms_hotspots(
@@ -367,6 +400,7 @@ async def get_firms_hotspots(
 
     return geojson_data
 
+
 @app.get("/api/tiles/{layer_key}/{z}/{x}/{y}.png")
 def get_raster_tile(
     layer_key: str,
@@ -388,81 +422,12 @@ def get_raster_tile(
     png_bytes = _render_tile_png(tif_path, layer_key, z, x, y)
     return Response(content=png_bytes, media_type="image/png")
 
-PERMUKIMAN_HAZARD_CACHE: Dict[str, Dict[str, Any]] = {}
-def _reproject_to_match(
-    src_ds,
-    dst_crs,
-    dst_transform,
-    dst_width,
-    dst_height,
-    resampling=Resampling.nearest,
-):
-    src_data = src_ds.read(1).astype(np.float32)
-    if src_ds.nodata is not None:
-        if np.isnan(src_ds.nodata):
-            src_data[~np.isfinite(src_data)] = np.nan
-        else:
-            src_data[src_data == src_ds.nodata] = np.nan
-
-    dst_arr = np.full((dst_height, dst_width), np.nan, dtype=np.float32)
-    reproject(
-        source=src_data,
-        destination=dst_arr,
-        src_transform=src_ds.transform,
-        src_crs=src_ds.crs,
-        src_nodata=np.nan,
-        dst_transform=dst_transform,
-        dst_crs=dst_crs,
-        dst_nodata=np.nan,
-        resampling=resampling,
-    )
-    return dst_arr
-
-PERMUKIMAN_TERDAMPAK_DIR = Path(__file__).resolve().parent / "data" / "permukiman_terdampak"
-_PERMUKIMAN_TERDAMPAK_CACHE: Dict[str, Dict[str, Any]] = {}
-
-HAZARD_CLASS_LABELS = {
-    1: "Rendah",
-    2: "Sedang",
-    3: "Tinggi",
-    4: "Sangat Tinggi",
-}
-
-def _resolve_permukiman_terdampak_path(year_key: str) -> Optional[Path]:
-    candidates = [
-        PERMUKIMAN_TERDAMPAK_DIR / f"permukiman_terdampak_{year_key}.geojson",
-        PERMUKIMAN_TERDAMPAK_DIR / f"permukiman_bahaya_{year_key}.geojson",
-        PERMUKIMAN_TERDAMPAK_DIR / f"luas_{year_key}.geojson",
-    ]
-    for path in candidates:
-        if path.exists():
-            return path
-    return None
-
-
-def _load_areas_ha_from_geojson(geojson_path: Path) -> Dict[int, float]:
-    data = json.loads(geojson_path.read_text(encoding="utf-8"))
-    areas_m2 = {score: 0.0 for score in HAZARD_CLASS_LABELS}
-
-    for feat in data.get("features", []):
-        props = feat.get("properties") or {}
-        raw_val = props.get("value")
-        raw_m2 = props.get("m2")
-        if raw_val is None or raw_m2 is None:
-            continue
-
-        score = int(round(float(raw_val)))
-        if score in areas_m2:
-            areas_m2[score] += float(raw_m2)
-
-    return {score: m2 / 1_000_000.0 for score, m2 in areas_m2.items()}
-
 
 @app.get("/api/stats/permukiman-hazard")
 def get_permukiman_hazard_stats(year: str = "2025") -> Dict[str, Any]:
     year_key = str(year).strip()
-    if year_key in _PERMUKIMAN_TERDAMPAK_CACHE:
-        return _PERMUKIMAN_TERDAMPAK_CACHE[year_key]
+    if year_key in _permukiman_terdampak_cache:
+        return _permukiman_terdampak_cache[year_key]
 
     geojson_path = _resolve_permukiman_terdampak_path(year_key)
     if geojson_path is None:
@@ -478,12 +443,14 @@ def get_permukiman_hazard_stats(year: str = "2025") -> Dict[str, Any]:
     for score, label in HAZARD_CLASS_LABELS.items():
         area_ha = areas_ha[score]
         pct = (area_ha / total_ha * 100.0) if total_ha > 0 else 0.0
-        classes.append({
-            "score": score,
-            "label": label,
-            "area_ha": round(area_ha, 2),
-            "pct_of_permukiman": round(pct, 2),
-        })
+        classes.append(
+            {
+                "score": score,
+                "label": label,
+                "area_ha": round(area_ha, 2),
+                "pct_of_permukiman": round(pct, 2),
+            }
+        )
 
     result = {
         "year": year_key,
@@ -491,5 +458,14 @@ def get_permukiman_hazard_stats(year: str = "2025") -> Dict[str, Any]:
         "total_permukiman_ha": round(total_ha, 2),
         "classes": classes,
     }
-    _PERMUKIMAN_TERDAMPAK_CACHE[year_key] = result
+    _permukiman_terdampak_cache[year_key] = result
     return result
+
+
+# --- Static Folder Mounts (placed after all routes) ---
+
+if (BASE_DIR / "assets").exists():
+    app.mount("/assets", StaticFiles(directory=BASE_DIR / "assets"), name="assets")
+
+if (BASE_DIR / "data").exists():
+    app.mount("/data", StaticFiles(directory=BASE_DIR / "data"), name="data")
