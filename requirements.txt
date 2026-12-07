@@ -4,3 +4,4 @@ rasterio
 numpy
 pyproj
 httpx
+Pillow
