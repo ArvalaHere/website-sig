@@ -1,5 +1,4 @@
 .env
-requirements.txt
 /.vscode
 /__pycache__
 data/rasters/slope
