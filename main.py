@@ -466,3 +466,79 @@ def get_permukiman_hazard_stats(year: str = "2025"):
     }
     PERMUKIMAN_HAZARD_CACHE[year_key] = result
     return result
+
+PERMUKIMAN_TERDAMPAK_DIR = Path(__file__).resolve().parent / "data" / "permukiman_terdampak"
+_PERMUKIMAN_TERDAMPAK_CACHE: Dict[str, Dict[str, Any]] = {}
+
+HAZARD_CLASS_LABELS = {
+    1: "Rendah",
+    2: "Sedang",
+    3: "Tinggi",
+    4: "Sangat Tinggi",
+}
+
+def _resolve_permukiman_terdampak_path(year_key: str) -> Optional[Path]:
+    candidates = [
+        PERMUKIMAN_TERDAMPAK_DIR / f"permukiman_terdampak_{year_key}.geojson",
+        PERMUKIMAN_TERDAMPAK_DIR / f"permukiman_bahaya_{year_key}.geojson",
+        PERMUKIMAN_TERDAMPAK_DIR / f"luas_{year_key}.geojson",
+    ]
+    for path in candidates:
+        if path.exists():
+            return path
+    return None
+
+
+def _load_areas_ha_from_geojson(geojson_path: Path) -> Dict[int, float]:
+    data = json.loads(geojson_path.read_text(encoding="utf-8"))
+    areas_m2 = {score: 0.0 for score in HAZARD_CLASS_LABELS}
+
+    for feat in data.get("features", []):
+        props = feat.get("properties") or {}
+        raw_val = props.get("value")
+        raw_m2 = props.get("m2")
+        if raw_val is None or raw_m2 is None:
+            continue
+
+        score = int(round(float(raw_val)))
+        if score in areas_m2:
+            areas_m2[score] += float(raw_m2)
+
+    return {score: m2 / 1_000_000.0 for score, m2 in areas_m2.items()}
+
+
+@app.get("/api/stats/permukiman-hazard")
+def get_permukiman_hazard_stats(year: str = "2025") -> Dict[str, Any]:
+    year_key = str(year).strip()
+    if year_key in _PERMUKIMAN_TERDAMPAK_CACHE:
+        return _PERMUKIMAN_TERDAMPAK_CACHE[year_key]
+
+    geojson_path = _resolve_permukiman_terdampak_path(year_key)
+    if geojson_path is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"No GeoJSON found for year {year_key} in {PERMUKIMAN_TERDAMPAK_DIR}",
+        )
+
+    areas_ha = _load_areas_ha_from_geojson(geojson_path)
+    total_ha = sum(areas_ha.values())
+
+    classes = []
+    for score, label in HAZARD_CLASS_LABELS.items():
+        area_ha = areas_ha[score]
+        pct = (area_ha / total_ha * 100.0) if total_ha > 0 else 0.0
+        classes.append({
+            "score": score,
+            "label": label,
+            "area_ha": round(area_ha, 2),
+            "pct_of_permukiman": round(pct, 2),
+        })
+
+    result = {
+        "year": year_key,
+        "unit": "ha",
+        "total_permukiman_ha": round(total_ha, 2),
+        "classes": classes,
+    }
+    _PERMUKIMAN_TERDAMPAK_CACHE[year_key] = result
+    return result

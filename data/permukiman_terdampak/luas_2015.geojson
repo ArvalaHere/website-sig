@@ -1,0 +1,12 @@
+{
+"type": "FeatureCollection",
+"name": "luas_2015",
+"xy_coordinate_resolution": 1e-15,
+"features": [
+{ "type": "Feature", "properties": { "value": 0.0, "count": 10800528, "m2": 108005280000.0 }, "geometry": null },
+{ "type": "Feature", "properties": { "value": 1.0, "count": 49771, "m2": 497710000.0 }, "geometry": null },
+{ "type": "Feature", "properties": { "value": 2.0, "count": 2519365, "m2": 25193650000.0 }, "geometry": null },
+{ "type": "Feature", "properties": { "value": 3.0, "count": 954679, "m2": 9546790000.0 }, "geometry": null },
+{ "type": "Feature", "properties": { "value": 4.0, "count": 70933, "m2": 709330000.0 }, "geometry": null }
+]
+}
