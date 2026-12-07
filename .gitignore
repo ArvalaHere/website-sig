@@ -5,9 +5,7 @@ data/rasters/slope
 data/rasters/permukiman
 data/rasters/tutupan_lahan
 data/rasters/badan_air
-data/rasters/temperatur
 data/rasters/elevasi
 data/rasters/jaringan_jalan
-data/rasters/ndvi
 data/rasters/ndmi
 data/rasters/sebaran_gambut
